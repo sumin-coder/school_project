@@ -52,7 +52,7 @@ class WeatherBannerCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.lightBorder),
+            border: Border.all(color: AppColors.lightBorder, width: 1.2),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
+          constraints: const BoxConstraints(maxWidth: 1800),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
             child: Column(

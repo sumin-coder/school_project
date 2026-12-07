@@ -34,12 +34,13 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.lightSurface,
-        elevation: 0,
+        elevation: 1,
+        shadowColor: AppColors.ink.withValues(alpha: 0.08),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: AppColors.lightBorder),
+          side: const BorderSide(color: AppColors.lightBorder, width: 1.2),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

@@ -7,9 +7,10 @@ class AppColors {
 
   static const Color ink = Color(0xFF292321);
   static const Color mutedInk = Color(0xFF827773);
-  static const Color lightBackground = Color(0xFFF7F3EF);
+  static const Color lightBackground = Color(0xFFF3EFEB);
   static const Color lightSurface = Color(0xFFFFFEFC);
-  static const Color lightBorder = Color(0xFFECE4DF);
+  static const Color lightBorder = Color(0xFFDED4CD);
+  static const Color lightImageBackground = Color(0xFFECE6E1);
   static const Color blush = Color(0xFFFFE9E5);
   static const Color darkBackground = Color(0xFF151312);
   static const Color darkCardBackground = Color(0xFF211E1C);

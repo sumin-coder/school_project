@@ -137,7 +137,7 @@ class _ClothCardState extends State<ClothCard> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightBackground,
+                    color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightImageBackground,
                     child: _buildImage(widget.item.imageUrl, widget.item.imageBytes, isDarkMode),
                   ),
                 ),
