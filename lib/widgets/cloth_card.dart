@@ -121,10 +121,6 @@ class _ClothCardState extends State<ClothCard> {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -141,12 +137,12 @@ class _ClothCardState extends State<ClothCard> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    color: isDarkMode ? AppColors.darkContainerBackground : Colors.grey[200],
+                    color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightBackground,
                     child: _buildImage(widget.item.imageUrl, widget.item.imageBytes, isDarkMode),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(10.0),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -154,7 +150,7 @@ class _ClothCardState extends State<ClothCard> {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           widget.item.category,
@@ -169,8 +165,9 @@ class _ClothCardState extends State<ClothCard> {
                       Text(
                         widget.item.title,
                         style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -207,7 +204,7 @@ class _ClothCardState extends State<ClothCard> {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
                       shape: BoxShape.circle,
                     ),
                     child: AnimatedSwitcher(
@@ -218,7 +215,7 @@ class _ClothCardState extends State<ClothCard> {
                       child: Icon(
                         _isFavorite ? Icons.favorite : Icons.favorite_border,
                         key: ValueKey<bool>(_isFavorite),
-                        color: _isFavorite ? AppColors.primary : Colors.white,
+                        color: _isFavorite ? AppColors.primary : AppColors.mutedInk,
                         size: 18,
                       ),
                     ),
@@ -234,12 +231,12 @@ class _ClothCardState extends State<ClothCard> {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.close,
-                    color: Colors.white,
+                    color: AppColors.mutedInk,
                     size: 18,
                   ),
                 ),

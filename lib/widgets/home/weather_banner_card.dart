@@ -12,8 +12,6 @@ class WeatherBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return FutureBuilder<WeatherData>(
       future: weatherFuture,
       builder: (context, snapshot) {
@@ -21,10 +19,7 @@ class WeatherBannerCard extends StatelessWidget {
           return Container(
             height: 120,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: isDarkMode ? AppColors.darkContainerBackground : Colors.grey[200],
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22)),
             child: const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             ),
@@ -32,10 +27,7 @@ class WeatherBannerCard extends StatelessWidget {
         } else if (snapshot.hasError) {
           return Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: isDarkMode ? AppColors.darkContainerBackground : Colors.grey[200],
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22)),
             child: Text(
               '날씨 정보를 불러오지 못했습니다.',
               style: TextStyle(color: Colors.grey[600]),
@@ -45,23 +37,22 @@ class WeatherBannerCard extends StatelessWidget {
 
         final weather = snapshot.data!;
 
+        final condition = weather.condition.toLowerCase();
+        final weatherIcon = condition.contains('rain') || condition.contains('drizzle')
+            ? Icons.umbrella_rounded
+            : condition.contains('snow')
+                ? Icons.ac_unit_rounded
+                : condition.contains('cloud') || condition.contains('fog')
+                    ? Icons.cloud_rounded
+                    : Icons.wb_sunny_rounded;
+
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryOrange],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.lightBorder),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -70,33 +61,37 @@ class WeatherBannerCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '오늘 ${weather.cityName}의 날씨 ${weather.translatedCondition}',
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    'TODAY  ·  ${weather.cityName}',
+                    style: const TextStyle(color: AppColors.mutedInk, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.0),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 7),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${weather.temperature.round()}°',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 34, height: 1),
+                      ),
+                      const SizedBox(width: 9),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(weather.translatedCondition, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.mutedInk)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
                   Text(
-                    '${weather.temperature.toStringAsFixed(1)}°C',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      '#오늘의추천룩 #스타일펄스',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                    ),
+                    '오늘의 코디 추천에 반영됩니다',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedInk),
                   ),
                 ],
               ),
-              const Icon(Icons.wb_sunny_rounded, size: 60, color: Colors.white),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(19)),
+                child: Icon(weatherIcon, size: 29, color: AppColors.primary),
+              ),
             ],
           ),
         );

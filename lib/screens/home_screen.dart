@@ -126,21 +126,66 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.blush,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.checkroom_rounded, color: AppColors.primary, size: 21),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'STYLE PULSE',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.6),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.2)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.auto_awesome, size: 14, color: AppColors.goldAccent),
+                      SizedBox(width: 5),
+                      Text('나만의 스타일', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text('오늘 뭐 입지?', style: Theme.of(context).textTheme.displaySmall),
+            const SizedBox(height: 7),
+            Text(
+              '날씨와 내 옷장을 보고 오늘의 룩을 골라드려요.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.mutedInk),
+            ),
+            const SizedBox(height: 22),
             WeatherBannerCard(weatherFuture: _weatherFuture),
-            const SizedBox(height: 20),
+            const SizedBox(height: 28),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Row(
                   children: [
                     Text(
-                      '오늘의 AI 큐레이션',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      '오늘의 코디',
+                      style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.4),
                     ),
                     SizedBox(width: 6),
                     Icon(Icons.auto_awesome, color: AppColors.goldAccent, size: 20),
@@ -164,12 +209,14 @@ class _HomeScreenState extends State<HomeScreen> {
               onRefresh: _loadAiRecommendation,
               onTabChange: widget.onTabChange,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
             RecentClothesSection(
               items: widget.recentItems,
               onTabChange: widget.onTabChange,
             ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );
