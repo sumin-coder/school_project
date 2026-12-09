@@ -547,6 +547,19 @@
       return await response.json();
     }
 
+    function resolveVisualGarmentSlot(item) {
+      const type = String(item.shape?.type || '').toLowerCase();
+      const confidence = Number(item.shape?.confidence || 0);
+      if (confidence < .62) return item.slot;
+      if (type === 'dress' && ['top', 'bottom', 'outer', 'dress'].includes(item.slot)) return 'dress';
+      if (type === 'skirt' && ['bottom', 'skirt'].includes(item.slot)) return 'skirt';
+      return item.slot;
+    }
+
+    function applyVisualGarmentTypes(wearables) {
+      return wearables.map(item => ({...item, slot: resolveVisualGarmentSlot(item)}));
+    }
+
     async function refineClothesWithAi(snapshot, generation) {
       const refined = snapshot.map(item => ({...item}));
       const pending = [];
@@ -590,7 +603,7 @@
         mesh.material.dispose();
       }
       for (const texture of textures) texture.dispose();
-      items = nextItems;
+      items = applyVisualGarmentTypes(nextItems);
       updateAvatarBodyForClothes(items);
       for (const item of items) addClothingMesh(item, revision);
       if (useAi) void refineClothesWithAi(nextItems, generation);
