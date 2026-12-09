@@ -16,17 +16,62 @@ import 'services/auth_service.dart';
 
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.light);
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(const _StartupGate());
+}
 
+Future<void> _initializeServices() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   KakaoSdk.init(
     nativeAppKey: 'b881d4cf44b318b10abb56ab639f234c',
     javaScriptAppKey: 'b27cbbdaa02e789fe460b63bfd7796ec',
   );
+}
 
-  runApp(const MyApp());
+class _StartupGate extends StatefulWidget {
+  const _StartupGate();
+
+  @override
+  State<_StartupGate> createState() => _StartupGateState();
+}
+
+class _StartupGateState extends State<_StartupGate> {
+  late final Future<void> _startup = _initializeServices();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _startup,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    '앱을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.\n${snapshot.error}',
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        if (snapshot.connectionState != ConnectionState.done) {
+          return MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            ),
+          );
+        }
+        return const MyApp();
+      },
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -72,10 +117,7 @@ class MyApp extends StatelessWidget {
 class MainNavigationScreen extends StatefulWidget {
   final String userEmail;
 
-  const MainNavigationScreen({
-    super.key,
-    required this.userEmail,
-  });
+  const MainNavigationScreen({super.key, required this.userEmail});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -146,13 +188,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
               NavigationDestination(
                 icon: Icon(Icons.auto_awesome_outlined),
-                selectedIcon: Icon(Icons.auto_awesome, color: AppColors.primary),
+                selectedIcon: Icon(
+                  Icons.auto_awesome,
+                  color: AppColors.primary,
+                ),
                 label: '추천',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person, color: AppColors.primary),
-
 
                 label: '프로필',
               ),
