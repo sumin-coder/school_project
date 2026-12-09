@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_colors.dart';
 import '../models/cloth_item.dart';
@@ -66,11 +67,14 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
+      final preferences = await SharedPreferences.getInstance();
+      final preferredStyle =
+          preferences.getString('style_pulse_style_preference') ?? '캐주얼';
       final weather = await _weatherFuture;
       final results = await _aiService.fetchAiRecommendations(
         clothes: widget.recentItems,
         weather: weather,
-        selectedTpo: '전체',
+        selectedTpo: '$preferredStyle 스타일',
       );
 
       if (!mounted) return;

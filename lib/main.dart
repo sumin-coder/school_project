@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'constants/app_colors.dart';
 import 'constants/app_theme.dart';
@@ -11,6 +12,7 @@ import 'screens/home_screen.dart';
 import 'screens/closet_screen.dart';
 import 'screens/recommend_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'services/closet_service.dart';
 import 'services/auth_service.dart';
 
@@ -60,13 +62,7 @@ class _StartupGateState extends State<_StartupGate> {
           );
         }
         if (snapshot.connectionState != ConnectionState.done) {
-          return MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            ),
-          );
+          return const MaterialApp(home: StylePulseSplashScreen());
         }
         return const MyApp();
       },
@@ -89,26 +85,68 @@ class MyApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: currentMode,
           // 🔒 웹 새로고침 시에도 로그인 세션 100% 영구 보존
-          home: FutureBuilder<String?>(
-            future: AuthService.getSavedLoggedInUserEmail(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Scaffold(
-                  body: Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  ),
-                );
-              }
-
-              final savedEmail = snapshot.data;
-              if (savedEmail != null && savedEmail.isNotEmpty) {
-                return MainNavigationScreen(userEmail: savedEmail);
-              }
-
-              return const LoginScreen();
-            },
-          ),
+          home: const _EntryGate(),
         );
+      },
+    );
+  }
+}
+
+class _EntryDecision {
+  final String? email;
+  final bool onboardingComplete;
+
+  const _EntryDecision(this.email, this.onboardingComplete);
+}
+
+class _EntryGate extends StatefulWidget {
+  const _EntryGate();
+
+  @override
+  State<_EntryGate> createState() => _EntryGateState();
+}
+
+class _EntryGateState extends State<_EntryGate> {
+  late Future<_EntryDecision> _decision;
+
+  @override
+  void initState() {
+    super.initState();
+    _decision = _loadEntryDecision();
+  }
+
+  Future<_EntryDecision> _loadEntryDecision() async {
+    final email = await AuthService.getSavedLoggedInUserEmail();
+    final preferences = await SharedPreferences.getInstance();
+    return _EntryDecision(
+      email,
+      preferences.getBool('style_pulse_onboarding_complete') ?? false,
+    );
+  }
+
+  void _finishOnboarding() {
+    setState(() => _decision = _loadEntryDecision());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_EntryDecision>(
+      future: _decision,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const StylePulseSplashScreen();
+        }
+        if (snapshot.hasError) return const LoginScreen();
+
+        final decision = snapshot.data!;
+        if (!decision.onboardingComplete) {
+          return OnboardingScreen(onComplete: _finishOnboarding);
+        }
+        final email = decision.email;
+        if (email != null && email.isNotEmpty) {
+          return MainNavigationScreen(userEmail: email);
+        }
+        return const LoginScreen();
       },
     );
   }
