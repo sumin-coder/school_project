@@ -259,9 +259,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Icon(
-                              Icons.checkroom_rounded,
+                              color == const Color(0xFF29282B)
+                                  ? Icons.checkroom_rounded
+                                  : color == const Color(0xFFD9DCE3)
+                                  ? Icons.shopping_bag_outlined
+                                  : Icons.favorite_rounded,
                               color: color,
-                              size: 43,
+                              size: 39,
                             ),
                           ),
                         ),
@@ -360,9 +364,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             borderRadius: BorderRadius.circular(13),
                           ),
                           child: const Icon(
-                            Icons.checkroom_rounded,
+                            Icons.style_rounded,
                             color: AppColors.mutedInk,
-                            size: 25,
+                            size: 27,
                           ),
                         ),
                       ),
