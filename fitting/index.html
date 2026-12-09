@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Style Pulse 3D Fitting</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #f3efeb; font-family: Inter, "Noto Sans KR", system-ui, sans-serif; color: #292321; }
+    #stage { position: relative; width: 100%; height: 100%; min-height: 280px; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #fffdfa 0%, #f3efeb 72%); touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    .badge { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 8px 11px; border: 1px solid rgba(222,212,205,.85); border-radius: 999px; background: rgba(255,254,252,.88); font-size: 11px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 5px 18px rgba(41,35,33,.06); backdrop-filter: blur(8px); }
+    .hint { position: absolute; z-index: 1; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 999px; background: rgba(41,35,33,.72); color: white; font-size: 11px; white-space: nowrap; }
+    #error { display: none; position: absolute; inset: 0; place-items: center; padding: 24px; text-align: center; color: #827773; font-size: 14px; }
+    @media (max-width: 600px) { .badge { top: 9px; left: 9px; font-size: 10px; } .hint { bottom: 9px; font-size: 10px; } }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <main id="stage">
+    <div class="badge">STYLE PULSE · 3D CLOTHING PROTOTYPE</div>
+    <div class="hint">드래그해 회전 · 두 손가락/휠로 확대</div>
+    <div id="error">3D 모델을 불러오지 못했어요.<br>인터넷 연결 후 새로고침해 주세요.</div>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const stage = document.querySelector('#stage');
+    const params = new URLSearchParams(location.search);
+    let items = [];
+    try { items = JSON.parse(params.get('items') || '[]'); } catch (_) {}
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f3efeb');
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 1.65, 5.9);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    stage.prepend(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xfff8f1, 0x8c7770, 2.0));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    keyLight.position.set(-3, 5, 5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xffa58e, 1.1);
+    fillLight.position.set(3, 2.5, -2);
+    scene.add(fillLight);
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(2.5, 64),
+      new THREE.MeshStandardMaterial({ color: '#e9e0da', roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.035;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const avatar = new THREE.Group();
+    scene.add(avatar);
+    const skin = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .78 });
+    const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#ded8d2', roughness: .92 });
+    const seamMaterial = new THREE.MeshStandardMaterial({ color: '#f1e9e3', roughness: .8 });
+    const garmentMeshes = new THREE.Group();
+    avatar.add(garmentMeshes);
+
+    function part(geometry, material, position, scale, rotation = [0, 0, 0], parent = avatar) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position);
+      mesh.scale.set(...scale);
+      mesh.rotation.set(...rotation);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+    function capsule(radius, length) { return new THREE.CapsuleGeometry(radius, length, 6, 16); }
+    function makeGarmentMaterial(color) {
+      return new THREE.MeshStandardMaterial({ color, roughness: .88, metalness: 0 });
+    }
+    function garmentColor(item, fallback) {
+      const rawColor = (item?.color || '').trim();
+      if (/^#[0-9a-f]{6}$/i.test(rawColor)) return rawColor;
+      const value = `${rawColor} ${item?.title || ''}`.toLowerCase();
+      const colors = [
+        [/검정|블랙|black/, '#292727'], [/회색|그레이|grey|gray/, '#9c9a9b'],
+        [/흰색|화이트|white/, '#f2eee9'], [/네이비|남색|navy/, '#26364b'],
+        [/파랑|블루|blue/, '#4878a2'], [/빨강|레드|red/, '#b83c3c'],
+        [/초록|그린|green/, '#48735c'], [/베이지|크림|beige|cream/, '#c6ad8d'],
+        [/갈색|브라운|brown/, '#795843'], [/분홍|핑크|pink/, '#d98796'],
+      ];
+      return colors.find(([pattern]) => pattern.test(value))?.[1] || fallback;
+    }
+    function extrudedShape(points, material, parent, position, depth = .22, bevel = .045) {
+      const shape = new THREE.Shape();
+      shape.moveTo(points[0][0], points[0][1]);
+      for (const point of points.slice(1)) shape.lineTo(point[0], point[1]);
+      shape.closePath();
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth, bevelEnabled: true, bevelSegments: 3, steps: 1,
+        bevelSize: bevel, bevelThickness: bevel, curveSegments: 8,
+      });
+      geometry.computeVertexNormals();
+      return part(geometry, material, position, [1, 1, 1], [0, 0, 0], parent);
+    }
+
+    // Stylized, full 3D mannequin with clean proportions.
+    part(capsule(.22, .05), skin, [0, 2.76, 0], [1, 1.06, .92]);
+    part(new THREE.CylinderGeometry(.09, .1, .2, 20), skin, [0, 2.5, 0]);
+    part(capsule(.31, .72), bodyMaterial, [0, 1.94, 0], [1.05, 1, .72]);
+    part(capsule(.28, .22), bodyMaterial, [0, 1.34, 0], [1.05, .55, .74]);
+    for (const side of [-1, 1]) {
+      part(capsule(.105, .56), skin, [side * .48, 1.76, 0], [1, 1, 1], [0, 0, side * -.16]);
+      part(new THREE.SphereGeometry(.11, 20, 16), skin, [side * .57, 1.33, .015], [1, 1.12, .72]);
+      part(capsule(.13, .79), skin, [side * .17, .72, 0], [1, 1, 1], [0, 0, side * .025]);
+      part(capsule(.115, .3), skin, [side * .17, .19, 0], [1, 1, 1]);
+      part(capsule(.095, .26), bodyMaterial, [side * .17, .08, .10], [1.55, .55, 2.1], [Math.PI / 2, 0, Math.PI / 2]);
+    }
+
+    const top = items.find(item => item.slot === 'top');
+    const outer = items.find(item => item.slot === 'outer');
+    const bottom = items.find(item => item.slot === 'bottom');
+    const shoes = items.find(item => item.slot === 'shoes');
+    const scarf = items.find(item => item.slot === 'scarf');
+    const defaultTop = !top && !outer;
+
+    function addTop(item, fallback, isOuter = false) {
+      const material = makeGarmentMaterial(garmentColor(item, fallback));
+      const scale = isOuter ? 1.12 : 1;
+      const offsetZ = isOuter ? .105 : .055;
+      const torsoPoints = isOuter
+        ? [[-.36, .98], [.36, .98], [.51, .77], [.43, .04], [.30, -.03], [0, .02], [-.30, -.03], [-.43, .04], [-.51, .77]]
+        : [[-.34, .93], [.34, .93], [.48, .76], [.39, .04], [.28, -.02], [0, .01], [-.28, -.02], [-.39, .04], [-.48, .76]];
+      const group = new THREE.Group();
+      garmentMeshes.add(group);
+      extrudedShape(torsoPoints, material, group, [0, 1.3, offsetZ], .27 * scale, .055 * scale);
+      for (const side of [-1, 1]) {
+        part(capsule(.135 * scale, .49 * scale), material,
+          [side * .47 * scale, 1.86, offsetZ], [1, 1, 1], [0, 0, side * -.25], group);
+        part(capsule(.105 * scale, .15), material,
+          [side * .60 * scale, 1.48, offsetZ + .01], [1, 1, 1], [0, 0, side * -.18], group);
+      }
+      const title = (item?.title || '').toLowerCase();
+      const hasHood = !isOuter && (!item || /후드|hoodie|hood/.test(title));
+      if (hasHood) {
+        part(new THREE.SphereGeometry(.25, 24, 18), material,
+          [0, 2.28, -.14], [1.02, .96, .82], [0, 0, 0], group);
+        part(new THREE.TorusGeometry(.145, .025, 10, 32), seamMaterial,
+          [0, 2.25, .22], [1, .82, .7], [0, 0, 0], group);
+        for (const side of [-1, 1]) {
+          part(new THREE.CylinderGeometry(.008, .008, .23, 8), seamMaterial,
+            [side * .055, 1.96, .34], [1, 1, 1], [0, 0, side * -.11], group);
+        }
+      } else {
+        // Collar shape gives T-shirts and jackets a visible neckline.
+        part(new THREE.TorusGeometry(.12, .025, 8, 28), seamMaterial,
+          [0, 2.22, .24], [1.15, .78, .72], [0, 0, 0], group);
+      }
+      // Kangaroo pocket and a few restrained seams make the sample read as a hoodie.
+      if (hasHood) {
+        const pocket = new THREE.Mesh(new THREE.BoxGeometry(.42, .19, .025), material);
+        pocket.position.set(0, 1.52, .365 * scale + offsetZ);
+        pocket.castShadow = true;
+        group.add(pocket);
+        part(new THREE.TorusGeometry(.035, .009, 6, 14, Math.PI), seamMaterial,
+          [-.065, 1.98, .355], [1, 1, 1], [0, 0, Math.PI], group);
+        part(new THREE.TorusGeometry(.035, .009, 6, 14, Math.PI), seamMaterial,
+          [.065, 1.98, .355], [1, 1, 1], [0, 0, 0], group);
+      }
+    }
+
+    if (top) addTop(top, '#667c94');
+    else if (defaultTop) addTop(null, '#e8e8e8');
+    if (outer) addTop(outer, '#34383d', true);
+
+    if (bottom) {
+      const pantsMaterial = makeGarmentMaterial(garmentColor(bottom, '#343b48'));
+      extrudedShape(
+        [[-.31, 1.06], [.31, 1.06], [.34, .55], [.22, .04], [.035, .04], [0, .50], [-.035, .04], [-.22, .04], [-.34, .55]],
+        pantsMaterial, garmentMeshes, [0, .30, .12], .28, .045,
+      );
+      const waistband = new THREE.Mesh(new THREE.BoxGeometry(.62, .055, .31), pantsMaterial);
+      waistband.position.set(0, 1.34, .12);
+      waistband.castShadow = true;
+      garmentMeshes.add(waistband);
+    }
+
+    if (shoes) {
+      const shoeMaterial = makeGarmentMaterial(garmentColor(shoes, '#f0eee9'));
+      for (const side of [-1, 1]) {
+        part(new THREE.SphereGeometry(.13, 24, 16), shoeMaterial,
+          [side * .17, .08, .13], [1.5, .48, 2.3], [0, 0, side * -.08], garmentMeshes);
+      }
+    }
+    if (scarf) {
+      const scarfMaterial = makeGarmentMaterial(garmentColor(scarf, '#d28478'));
+      part(new THREE.TorusGeometry(.19, .075, 12, 32), scarfMaterial, [0, 2.39, .04], [1, .72, .8], [0, 0, 0], garmentMeshes);
+      part(new THREE.BoxGeometry(.12, .38, .09), scarfMaterial, [.09, 2.16, .20], [1, 1, 1], [0, 0, -.1], garmentMeshes);
+    }
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.48, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = .07;
+    controls.minDistance = 3.6;
+    controls.maxDistance = 8;
+    controls.minPolarAngle = .42;
+    controls.maxPolarAngle = Math.PI / 2;
+    controls.enablePan = false;
+
+    function resize() {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.position.x = width < 560 ? 0 : .08;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    }
+    new ResizeObserver(resize).observe(stage);
+    resize();
+    function render() {
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+  <script>
+    window.addEventListener('error', () => { document.querySelector('#error').style.display = 'grid'; });
+    window.addEventListener('unhandledrejection', () => { document.querySelector('#error').style.display = 'grid'; });
+  </script>
+</body>
+</html>
