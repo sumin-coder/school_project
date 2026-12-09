@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data' as typed_data;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -8,6 +9,8 @@ import '../constants/app_colors.dart';
 import '../models/cloth_item.dart';
 import '../services/ai_avatar_service.dart';
 import '../widgets/cloth_thumbnail.dart';
+import '../widgets/three_d_stage_stub.dart'
+    if (dart.library.html) '../widgets/three_d_stage_web.dart' as three_d_stage;
 
 class AvatarFittingScreen extends StatefulWidget {
   final List<ClothItem> clothes;
@@ -326,16 +329,26 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
     final filteredClothes = _selectedCategory == '전체'
         ? widget.clothes
         : widget.clothes.where((c) => c.category == _selectedCategory).toList();
+    final equippedItems = [
+      _equippedTop,
+      _equippedBottom,
+      _equippedOuter,
+      _equippedShoes,
+      _equippedScarf,
+      _equippedAccessory,
+    ];
+    final fittingKey = equippedItems.map((item) => item?.id ?? '').join('|');
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('3D 아바타 피팅룸'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add_a_photo_outlined),
-            tooltip: '내 전신사진 업로드',
-            onPressed: _uploadUserPhoto,
-          ),
+          if (!kIsWeb)
+            IconButton(
+              icon: const Icon(Icons.add_a_photo_outlined),
+              tooltip: '내 전신사진 업로드',
+              onPressed: _uploadUserPhoto,
+            ),
           IconButton(
             icon: const Icon(Icons.restart_alt),
             tooltip: '코디 초기화',
@@ -348,7 +361,20 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
           children: [
             // 🎮 3D 아바타 드래그 앤 드롭 피팅 스테이지 영역
             Expanded(
-              child: DragTarget<ClothItem>(
+              child: kIsWeb
+                  ? Container(
+                      margin: const EdgeInsets.all(12),
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightBackground,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: three_d_stage.buildThreeDStage(
+                        key: ValueKey(fittingKey),
+                        items: equippedItems,
+                      ),
+                    )
+                  : DragTarget<ClothItem>(
                 onWillAcceptWithDetails: (details) => true,
                 onAcceptWithDetails: (details) => _equipItem(details.data),
                 builder: (context, candidateData, rejectedData) {
