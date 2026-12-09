@@ -119,6 +119,13 @@
     const skin = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .78 });
     const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .88 });
     const garmentMeshes = new THREE.Group();
+    const frontGarments = new THREE.Group();
+    const backGarments = new THREE.Group();
+    const hoodGarments = new THREE.Group();
+    frontGarments.position.z = .008;
+    backGarments.position.z = -.008;
+    hoodGarments.position.z = -.17;
+    garmentMeshes.add(frontGarments, backGarments, hoodGarments);
     avatar.add(garmentMeshes);
     const bodyGroups = Object.fromEntries(
       ['head', 'torso', 'pelvis', 'upperArms', 'lowerArms', 'hands', 'legs', 'feet']
@@ -296,7 +303,7 @@
           const u = column / columns;
           const angle = (back ? Math.PI / 2 : -Math.PI / 2) + u * Math.PI;
           positions.push(
-            side * .125 + Math.sin(angle) * radiusX * taper,
+            side * (radiusX * taper + .006) + Math.sin(angle) * radiusX * taper,
             y,
             Math.cos(angle) * radiusZ,
           );
@@ -346,7 +353,7 @@
       geometry.computeVertexNormals();
       const yoke = new THREE.Mesh(geometry, material);
       yoke.renderOrder = 8;
-      garmentMeshes.add(yoke);
+      frontGarments.add(yoke);
     }
 
     let renderRevision = 0;
@@ -422,7 +429,7 @@
             shoe.rotation.x = Math.PI / 2;
             shoe.position.set(x, bounds.y, bounds.z);
             shoe.renderOrder = 4;
-            garmentMeshes.add(shoe);
+            frontGarments.add(shoe);
 
             const shoeImage = new THREE.Mesh(new THREE.PlaneGeometry(shoeWidth, shoeHeight, 8, 4), material);
             const position = shoeImage.geometry.attributes.position;
@@ -434,7 +441,7 @@
             shoeImage.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2;
             shoeImage.position.set(x, bounds.y + .015, bounds.z);
             shoeImage.renderOrder = 6;
-            garmentMeshes.add(shoeImage);
+            frontGarments.add(shoeImage);
           }
           return;
         }
@@ -469,12 +476,12 @@
             });
             for (const back of [true, false]) {
               const leg = new THREE.Mesh(
-                makePantLegGeometry(.15 * widthScale, height, .105 * depthScale, side, shape, back),
+                makePantLegGeometry(.115 * widthScale, height, .105 * depthScale, side, shape, back),
                 back ? backMaterial : legMaterial,
               );
               leg.position.y = bounds.y;
               leg.renderOrder = 5;
-              garmentMeshes.add(leg);
+              (back ? backGarments : frontGarments).add(leg);
             }
           }
           for (const back of [true, false]) {
@@ -484,7 +491,7 @@
             );
             waist.position.set(0, 1.46, 0);
             waist.renderOrder = 5;
-            garmentMeshes.add(waist);
+            (back ? backGarments : frontGarments).add(waist);
           }
           texture.dispose();
           return;
@@ -493,6 +500,16 @@
         if (slot === 'top' || slot === 'outer' || slot === 'dress') {
           const shoulder = THREE.MathUtils.clamp(Number(shape.shoulderRatio) || 1, .7, 1.3);
           makeNecklineYoke(width * shoulder, bounds.depth * depthScale, bounds.y + height / 2, backMaterial, .07);
+          if (/hood|후드/i.test(item.title || '')) {
+            const hood = new THREE.Mesh(
+              new THREE.SphereGeometry(.145, 32, 24, 0, Math.PI * 2, 0, Math.PI * .78),
+              backMaterial,
+            );
+            hood.position.set(0, 2.47, 0);
+            hood.scale.set(1.08, .92, .62);
+            hood.renderOrder = 2;
+            hoodGarments.add(hood);
+          }
           const sleeveLength = THREE.MathUtils.clamp(Number(shape.sleeveLength) || 1, .45, 1.2);
           const longSleeve = sleeveLength >= .78;
           for (const side of [-1, 1]) {
@@ -501,13 +518,13 @@
               sleeve.position.set(side * .39, 1.72, 0);
               sleeve.rotation.z = side * .075;
               sleeve.renderOrder = slot === 'outer' ? 7 : 6;
-              garmentMeshes.add(sleeve);
+              frontGarments.add(sleeve);
             } else {
               const sleeve = new THREE.Mesh(capsule(.105, .36), backMaterial);
               sleeve.position.set(side * .36, 1.99, 0);
               sleeve.rotation.z = side * .1;
               sleeve.renderOrder = slot === 'outer' ? 7 : 6;
-              garmentMeshes.add(sleeve);
+              frontGarments.add(sleeve);
             }
           }
           const centerX = texture.offset.x + texture.repeat.x * .2;
@@ -523,7 +540,7 @@
           );
           mesh.position.set(0, bounds.y, bounds.z);
           mesh.renderOrder = slot === 'outer' ? 7 : slot === 'top' ? 6 : 5;
-          garmentMeshes.add(mesh);
+          (back ? backGarments : frontGarments).add(mesh);
         }
       }, undefined, error => console.warn('Could not load clothing image', error));
     }
@@ -605,12 +622,20 @@
     function showClothes(nextItems, useAi = true) {
       const revision = ++renderRevision;
       const generation = useAi ? ++outfitGeneration : outfitGeneration;
-      const textures = new Set(garmentMeshes.children.map(mesh => mesh.material.map).filter(Boolean));
-      for (const mesh of [...garmentMeshes.children]) {
-        garmentMeshes.remove(mesh);
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
+      const textures = new Set();
+      const geometries = new Set();
+      const materials = new Set();
+      garmentMeshes.traverse(object => {
+        if (!object.isMesh) return;
+        geometries.add(object.geometry);
+        materials.add(object.material);
+        if (object.material.map) textures.add(object.material.map);
+      });
+      frontGarments.clear();
+      backGarments.clear();
+      hoodGarments.clear();
+      for (const geometry of geometries) geometry.dispose();
+      for (const material of materials) material.dispose();
       for (const texture of textures) texture.dispose();
       items = applyVisualGarmentTypes(nextItems);
       updateAvatarBodyForClothes(items);
