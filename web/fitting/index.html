@@ -189,7 +189,7 @@
         return 1;
       };
 
-      const shellOffset = kind === 'bottom' ? .075 : kind === 'scarf' ? .11 : .15;
+      const shellOffset = kind === 'bottom' ? .025 : kind === 'scarf' ? .11 : .13;
       for (let row = 0; row <= rows; row++) {
         const v = row / rows;
         const radiusX = width * widthAt(v) / 2;
@@ -247,16 +247,44 @@
       const base = [red, green, blue].map(value => Math.round(value / samples));
       context.fillStyle = `rgb(${base.join(',')})`;
       context.fillRect(0, 0, 128, 128);
-      for (let y = 0; y < 128; y += 4) {
-        const shade = y % 8 === 0 ? 5 : -4;
-        context.fillStyle = `rgba(${shade > 0 ? '255,255,255' : '0,0,0'},${Math.abs(shade) / 100})`;
-        context.fillRect(0, y, 128, 2);
-      }
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(2, 3);
       return texture;
+    }
+
+    function makePantLegGeometry(radiusX, height, radiusZ, side, shape, back = false) {
+      const columns = 24, rows = 28, positions = [], uvs = [], indices = [];
+      const legScale = THREE.MathUtils.clamp((Number(shape.legWidth) || .5) / .5, .7, 1.25);
+      for (let row = 0; row <= rows; row++) {
+        const v = row / rows;
+        const taper = (.78 + .22 * v) * legScale;
+        const y = (v - .5) * height;
+        for (let column = 0; column <= columns; column++) {
+          const u = column / columns;
+          const angle = (back ? Math.PI / 2 : -Math.PI / 2) + u * Math.PI;
+          positions.push(
+            side * .14 + Math.sin(angle) * radiusX * taper,
+            y,
+            Math.cos(angle) * radiusZ + (back ? -.025 : .025),
+          );
+          uvs.push(u, v);
+        }
+      }
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const a = row * (columns + 1) + column;
+          const b = a + 1, c = a + columns + 1, d = c + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      return geometry;
     }
 
     let renderRevision = 0;
@@ -265,9 +293,9 @@
     function addClothingMesh(item, revision) {
       const slot = item.slot;
       const bounds = {
-        top: { width: .84, height: 1.02, depth: .27, y: 1.88, z: 0, kind: 'top' },
-        outer: { width: .92, height: 1.07, depth: .30, y: 1.89, z: .015, kind: 'top' },
-        bottom: { width: .70, height: 1.30, depth: .14, y: .79, z: 0, kind: 'bottom' },
+        top: { width: .62, height: .90, depth: .22, y: 1.87, z: 0, kind: 'top' },
+        outer: { width: .68, height: .94, depth: .24, y: 1.89, z: 0, kind: 'top' },
+        bottom: { width: .48, height: 1.20, depth: .20, y: .70, z: 0, kind: 'bottom' },
         scarf: { width: .52, height: .32, depth: .12, y: 2.34, z: 0, kind: 'scarf' },
         shoes: { width: .68, height: .22, y: .085, z: .12 },
       }[slot];
@@ -310,8 +338,10 @@
         const widthScale = THREE.MathUtils.clamp(Number(shape.widthScale) || 1, .75, 1.25);
         const lengthScale = THREE.MathUtils.clamp(Number(shape.lengthScale) || 1, .75, 1.3);
         const depthScale = THREE.MathUtils.clamp(Number(shape.depthScale) || 1, .7, 1.3);
-        const width = Math.min(bounds.width * widthScale, bounds.height * lengthScale * aspect);
-        const height = width / aspect;
+        const width = slot === 'scarf'
+          ? Math.min(bounds.width * widthScale, bounds.height * lengthScale * aspect)
+          : bounds.width * widthScale;
+        const height = slot === 'scarf' ? width / aspect : bounds.height * lengthScale;
         const material = new THREE.MeshStandardMaterial({
           map: texture, transparent: true, alphaTest: .015,
           roughness: .92, side: slot === 'shoes' ? THREE.DoubleSide : THREE.FrontSide,
@@ -352,6 +382,65 @@
           roughness: .98,
           side: THREE.FrontSide,
         });
+
+        if (slot === 'bottom') {
+          const startX = texture.offset.x;
+          const halfX = texture.repeat.x / 2;
+          for (const side of [-1, 1]) {
+            const legTexture = texture.clone();
+            legTexture.offset.x = startX + (side > 0 ? halfX : 0);
+            legTexture.repeat.x = halfX;
+            legTexture.needsUpdate = true;
+            const legMaterial = new THREE.MeshStandardMaterial({
+              map: legTexture, transparent: true, alphaTest: .015,
+              roughness: .94, side: THREE.FrontSide, depthWrite: false,
+            });
+            for (const back of [true, false]) {
+              const leg = new THREE.Mesh(
+                makePantLegGeometry(.115 * widthScale, height, .095 * depthScale, side, shape, back),
+                back ? backMaterial : legMaterial,
+              );
+              leg.position.y = bounds.y;
+              leg.renderOrder = 5;
+              garmentMeshes.add(leg);
+            }
+          }
+          for (const back of [true, false]) {
+            const waist = new THREE.Mesh(
+              makeGarmentGeometry(.46 * widthScale, .22, .26 * depthScale, 'bottom', shape, back),
+              backMaterial,
+            );
+            waist.position.set(0, 1.18, 0);
+            waist.renderOrder = 5;
+            garmentMeshes.add(waist);
+          }
+          texture.dispose();
+          return;
+        }
+
+        if (slot === 'top' || slot === 'outer') {
+          const sleeveLength = THREE.MathUtils.clamp(Number(shape.sleeveLength) || 1, .45, 1.2);
+          const longSleeve = sleeveLength >= .78;
+          for (const side of [-1, 1]) {
+            const upperSleeve = new THREE.Mesh(capsule(.095, .36), backMaterial);
+            upperSleeve.position.set(side * .37, 1.99, 0);
+            upperSleeve.rotation.z = side * .1;
+            upperSleeve.renderOrder = slot === 'outer' ? 7 : 6;
+            garmentMeshes.add(upperSleeve);
+            if (longSleeve) {
+              const lowerSleeve = new THREE.Mesh(capsule(.075, .30), backMaterial);
+              lowerSleeve.position.set(side * .44, 1.43, .012);
+              lowerSleeve.rotation.z = side * .035;
+              lowerSleeve.renderOrder = slot === 'outer' ? 7 : 6;
+              garmentMeshes.add(lowerSleeve);
+            }
+          }
+          const centerX = texture.offset.x + texture.repeat.x * .2;
+          texture.offset.x = centerX;
+          texture.repeat.x *= .6;
+          texture.needsUpdate = true;
+        }
+
         for (const back of [true, false]) {
           const mesh = new THREE.Mesh(
             makeGarmentGeometry(width, height, bounds.depth * depthScale, bounds.kind, shape, back),
