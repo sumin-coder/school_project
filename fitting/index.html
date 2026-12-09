@@ -12,7 +12,8 @@
     canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
     .badge { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 8px 11px; border: 1px solid rgba(222,212,205,.85); border-radius: 999px; background: rgba(255,254,252,.88); font-size: 11px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 5px 18px rgba(41,35,33,.06); backdrop-filter: blur(8px); }
     .hint { position: absolute; z-index: 1; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 999px; background: rgba(41,35,33,.72); color: white; font-size: 11px; white-space: nowrap; }
-    #error { display: none; position: absolute; z-index: 3; inset: 0; place-items: center; padding: 24px; text-align: center; color: #827773; font-size: 14px; }
+    #error { display: none; position: absolute; z-index: 3; inset: 0; place-items: center; padding: 24px; text-align: center; color: #827773; font-size: 14px; background: rgba(255,253,250,.94); }
+    #error button { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 999px; background: #ff6f61; color: white; font: inherit; font-weight: 700; cursor: pointer; }
     #fallback { position: absolute; inset: 0; display: grid; place-items: center; }
     .mannequin { position: relative; width: 250px; height: min(72vh, 560px); min-height: 350px; }
     .head { position: absolute; top: 3%; left: 42%; width: 16%; aspect-ratio: .82; border-radius: 48% 48% 44% 44%; background: #d9b8a2; }
@@ -50,7 +51,7 @@
         <div class="head"></div><div class="neck"></div><div class="arm left"></div><div class="arm right"></div>
         <div class="leg left"></div><div class="leg right"></div><div class="shoe left"></div><div class="shoe right"></div><div class="torso"></div>
         <div id="fallback-clothes"></div>
-        <div class="fallback-label">3D 모델을 연결하고 있어요</div>
+        <div class="fallback-label">3D 피팅룸을 준비하고 있어요</div>
       </div>
     </div>
   </main>
@@ -284,18 +285,35 @@
     }
     render();
   </script>
+  <div id="error" role="alert">
+    <div>
+      <strong>3D 피팅룸을 시작하지 못했어요.</strong>
+      <p id="error-detail">브라우저의 WebGL 2 또는 그래픽 가속 상태를 확인해 주세요.</p>
+      <button type="button" onclick="location.reload()">다시 시도</button>
+    </div>
+  </div>
   <script>
     const errorView = document.querySelector('#error');
+    const errorDetail = document.querySelector('#error-detail');
     function show3DError(message) {
-      errorView.replaceChildren(
-        document.createTextNode('3D 피팅룸을 시작하지 못했어요.'),
-        document.createElement('br'),
-        document.createTextNode(message || '페이지를 새로고침해 주세요.'),
-      );
+      errorDetail.textContent = message || 'Chrome 설정에서 그래픽 가속을 켠 뒤 새로고침해 주세요.';
       errorView.style.display = 'grid';
     }
+    const moduleScript = document.querySelector('script[type="module"]');
+    moduleScript.addEventListener('error', () => show3DError('Three.js 모듈을 불러오지 못했습니다. 새로고침 후에도 같으면 브라우저 캐시를 비워 주세요.'));
     window.addEventListener('error', (event) => show3DError(event.message));
     window.addEventListener('unhandledrejection', (event) => show3DError(event.reason?.message));
+
+    if (!document.createElement('canvas').getContext('webgl2')) {
+      show3DError('현재 브라우저에서 WebGL 2를 사용할 수 없습니다. Chrome 그래픽 가속을 켜고 다시 시도해 주세요.');
+    } else {
+      window.setTimeout(() => {
+        const canvas = document.querySelector('#stage canvas');
+        if (!canvas || canvas.style.opacity !== '1') {
+          show3DError('3D 화면이 제한 시간 안에 시작되지 않았습니다. 페이지를 새로고침하거나 Chrome 그래픽 가속 설정을 확인해 주세요.');
+        }
+      }, 8000);
+    }
   </script>
 </body>
 </html>
