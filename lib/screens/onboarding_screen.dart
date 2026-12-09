@@ -422,12 +422,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 Positioned(
                   top: 65,
-                  left: 42,
+                  left: 50,
                   child: Transform.rotate(
                     angle: -.025,
                     child: Container(
-                      width: 16,
-                      height: 84,
+                      width: 14,
+                      height: 82,
                       decoration: BoxDecoration(
                         color: const Color(0xFFE6C3AD),
                         borderRadius: BorderRadius.circular(14),
@@ -437,12 +437,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 Positioned(
                   top: 65,
-                  right: 42,
+                  right: 50,
                   child: Transform.rotate(
                     angle: .025,
                     child: Container(
-                      width: 16,
-                      height: 84,
+                      width: 14,
+                      height: 82,
                       decoration: BoxDecoration(
                         color: const Color(0xFFE6C3AD),
                         borderRadius: BorderRadius.circular(14),
@@ -451,24 +451,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 39,
+                  top: 37,
                   child: Container(
                     width: 13,
-                    height: 16,
+                    height: 18,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE6C3AD),
                       borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                 ),
-                Positioned(top: 140, left: 43, child: _mannequinHand()),
-                Positioned(top: 140, right: 43, child: _mannequinHand()),
+                Positioned(top: 140, left: 50, child: _mannequinHand()),
+                Positioned(top: 140, right: 50, child: _mannequinHand()),
                 Positioned(
-                  top: 128,
-                  left: 68,
+                  top: 113,
+                  left: 70,
                   child: Container(
                     width: 22,
-                    height: 73,
+                    height: 86,
                     decoration: BoxDecoration(
                       color: const Color(0xFF465262),
                       borderRadius: const BorderRadius.vertical(
@@ -483,11 +483,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 128,
-                  right: 68,
+                  top: 113,
+                  right: 70,
                   child: Container(
                     width: 22,
-                    height: 73,
+                    height: 86,
                     decoration: BoxDecoration(
                       color: const Color(0xFF465262),
                       borderRadius: const BorderRadius.vertical(
@@ -502,9 +502,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 117,
+                  top: 103,
                   child: Container(
-                    width: 54,
+                    width: 48,
                     height: 14,
                     decoration: BoxDecoration(
                       color: const Color(0xFF394555),
@@ -513,26 +513,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 57,
-                  left: 55,
+                  top: 50,
+                  left: 60,
                   child: Transform.rotate(
-                    angle: -.055,
+                    angle: -.04,
                     child: _mannequinSleeve(),
                   ),
                 ),
                 Positioned(
-                  top: 57,
-                  right: 55,
+                  top: 50,
+                  right: 60,
                   child: Transform.rotate(
-                    angle: .055,
+                    angle: .04,
                     child: _mannequinSleeve(),
                   ),
                 ),
                 Positioned(
-                  top: 55,
+                  top: 49,
                   child: Container(
-                    width: 62,
-                    height: 68,
+                    width: 52,
+                    height: 58,
                     decoration: BoxDecoration(
                       color: const Color(0xFFCF746B),
                       borderRadius: BorderRadius.circular(20).copyWith(
@@ -550,7 +550,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 57,
+                  top: 50,
                   child: Container(
                     width: 20,
                     height: 11,
@@ -564,7 +564,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 for (var i = 0; i < 3; i++)
                   Positioned(
-                    top: 77 + i * 12,
+                    top: 68 + i * 10,
                     child: Container(
                       width: 4,
                       height: 4,
@@ -577,10 +577,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Positioned(top: 197, left: 64, child: _mannequinShoe()),
                 Positioned(top: 197, right: 64, child: _mannequinShoe()),
                 Positioned(
-                  top: 12,
+                  top: 11,
                   child: Container(
-                    width: 28,
-                    height: 32,
+                    width: 27,
+                    height: 29,
                     decoration: const BoxDecoration(
                       color: Color(0xFFE6C3AD),
                       shape: BoxShape.circle,
@@ -619,7 +619,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _mannequinSleeve() => Container(
     width: 22,
-    height: 59,
+    height: 56,
     decoration: BoxDecoration(
       color: const Color(0xFFCF746B),
       borderRadius: BorderRadius.circular(13),
