@@ -1,16 +1,8 @@
 # 📱 Style Pulse (스타일 펄스)
 
-> **🌐 라이브 웹 사이트 바로가기**: [https://sumin-coder.github.io/school_project/](https://sumin-coder.github.io/school_project/)
+스마트 모바일 옷장과 AI 코디 추천, 3D 가상 피팅을 제공하는 **Style Pulse**입니다.
 
-스마트 모바일 옷장 & AI 3D 가상 피팅 애플리케이션 **Style Pulse**입니다.
-
----
-
-## 🌐 라이브 웹 데모 (Live Web App)
-
-별도의 앱 설치 없이 브라우저에서 라이브 서비스를 바로 체험해 보실 수 있습니다!
-
-👉 **[https://sumin-coder.github.io/school_project/](https://sumin-coder.github.io/school_project/)**
+👉 **[Style Pulse 라이브 웹 앱 열기](https://sumin-coder.github.io/school_project/)**
 
 ---
 
