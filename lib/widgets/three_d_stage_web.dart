@@ -1,4 +1,5 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'dart:js_interop';
 
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
@@ -6,30 +7,21 @@ import 'package:web/web.dart' as web;
 import '../models/cloth_item.dart';
 
 Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
+  const slots = ['top', 'bottom', 'outer', 'shoes', 'scarf', 'accessory'];
   final modelItems = <Map<String, String>>[];
-  for (final item in items) {
+  for (var index = 0; index < items.length && index < slots.length; index++) {
+    final item = items[index];
     if (item == null) continue;
-    final title = item.title.toLowerCase();
-    final slot = RegExp(r'목도리|스카프|머플러').hasMatch(title)
-        ? 'scarf'
-        : RegExp(r'신발|운동화|구두|부츠|샌들|슬리퍼|sneaker|shoes?').hasMatch(title)
-        ? 'shoes'
-        : item.category == '상의'
-        ? 'top'
-        : item.category == '하의'
-        ? 'bottom'
-        : item.category == '아우터'
-        ? 'outer'
-        : 'accessory';
-    modelItems.add({'slot': slot, 'title': item.title, 'color': item.color});
+    modelItems.add({
+      'slot': slots[index],
+      'title': item.title,
+      'imageUrl': item.imageUrl ?? '',
+    });
   }
 
-  final fittingUrl = Uri.base
-      .resolve('fitting/index.html')
-      .replace(queryParameters: {
-        'items': jsonEncode(modelItems),
-        'v': 'r186-fix-2',
-      });
+  final fittingUrl = Uri.base.resolve('fitting/index.html').replace(
+    queryParameters: {'v': 'real-clothes-1'},
+  );
 
   return HtmlElementView.fromTagName(
     key: key,
@@ -37,9 +29,15 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
     onElementCreated: (element) {
       final frame = element as web.HTMLIFrameElement;
       frame
-        ..src = fittingUrl.toString()
-        ..title = '회전 가능한 3D 아바타 피팅룸'
+        ..title = '3D avatar fitting room'
         ..allowFullscreen = true;
+      frame.onload = ((web.Event _) {
+        frame.contentWindow?.postMessage(
+          jsonEncode({'type': 'style-pulse-outfit', 'items': modelItems}).toJS,
+          Uri.base.origin.toJS,
+        );
+      }).toJS;
+      frame.src = fittingUrl.toString();
       frame.style
         ..border = '0'
         ..width = '100%'
