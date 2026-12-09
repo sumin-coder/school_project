@@ -454,7 +454,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   top: 39,
                   child: Container(
                     width: 13,
-                    height: 20,
+                    height: 16,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE6C3AD),
                       borderRadius: BorderRadius.circular(7),
@@ -464,11 +464,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Positioned(top: 140, left: 43, child: _mannequinHand()),
                 Positioned(top: 140, right: 43, child: _mannequinHand()),
                 Positioned(
-                  top: 138,
+                  top: 128,
                   left: 68,
                   child: Container(
                     width: 22,
-                    height: 63,
+                    height: 73,
                     decoration: BoxDecoration(
                       color: const Color(0xFF465262),
                       borderRadius: const BorderRadius.vertical(
@@ -483,11 +483,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 138,
+                  top: 128,
                   right: 68,
                   child: Container(
                     width: 22,
-                    height: 63,
+                    height: 73,
                     decoration: BoxDecoration(
                       color: const Color(0xFF465262),
                       borderRadius: const BorderRadius.vertical(
@@ -502,10 +502,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 125,
+                  top: 117,
                   child: Container(
                     width: 54,
-                    height: 16,
+                    height: 14,
                     decoration: BoxDecoration(
                       color: const Color(0xFF394555),
                       borderRadius: BorderRadius.circular(6),
@@ -513,26 +513,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 59,
-                  left: 49,
+                  top: 57,
+                  left: 55,
                   child: Transform.rotate(
-                    angle: -.065,
+                    angle: -.055,
                     child: _mannequinSleeve(),
                   ),
                 ),
                 Positioned(
-                  top: 59,
-                  right: 49,
+                  top: 57,
+                  right: 55,
                   child: Transform.rotate(
-                    angle: .065,
+                    angle: .055,
                     child: _mannequinSleeve(),
                   ),
                 ),
                 Positioned(
-                  top: 56,
+                  top: 55,
                   child: Container(
-                    width: 72,
-                    height: 75,
+                    width: 62,
+                    height: 68,
                     decoration: BoxDecoration(
                       color: const Color(0xFFCF746B),
                       borderRadius: BorderRadius.circular(20).copyWith(
@@ -550,10 +550,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 59,
+                  top: 57,
                   child: Container(
                     width: 20,
-                    height: 13,
+                    height: 11,
                     decoration: const BoxDecoration(
                       color: Color(0xFFFFFCFA),
                       borderRadius: BorderRadius.vertical(
@@ -564,7 +564,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 for (var i = 0; i < 3; i++)
                   Positioned(
-                    top: 83 + i * 13,
+                    top: 77 + i * 12,
                     child: Container(
                       width: 4,
                       height: 4,
