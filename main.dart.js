@@ -32437,7 +32437,7 @@ q=B.PH[k]
 p=s.b
 o=s.f
 m.push(A.af(["id",r,"slot",q,"title",p,"imageUrl",o==null?"":o],l,l))}++k}r=t.z
-n=A.m1().M("fitting/index.html").a4X(A.af(["v","fitted-avatar-v8"],l,r))
+n=A.m1().M("fitting/index.html").a4X(A.af(["v","fitted-avatar-v9"],l,r))
 return new A.E6("_default_document_create_element_visible",A.bda(new A.aM7(m,n)),A.af(["tagName","iframe"],r,r),B.Bd,b)},
 aM7:function aM7(a,b){this.a=a
 this.b=b},
