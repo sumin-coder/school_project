@@ -83,7 +83,7 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#f3efeb');
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 1.65, 8.1);
+    camera.position.set(0, 1.55, 9.1);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.shadowMap.enabled = false;
@@ -118,7 +118,7 @@
     const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .88 });
     const garmentMeshes = new THREE.Group();
     avatar.add(garmentMeshes);
-    avatar.scale.setScalar(.88);
+    avatar.scale.setScalar(.82);
 
     function part(geometry, material, position, scale, rotation = [0, 0, 0], parent = avatar) {
       const mesh = new THREE.Mesh(geometry, material);
@@ -131,17 +131,26 @@
       return mesh;
     }
     function capsule(radius, length) { return new THREE.CapsuleGeometry(radius, length, 6, 16); }
-    // Stylized, full 3D mannequin with clean proportions.
-    part(capsule(.22, .05), skin, [0, 2.76, 0], [1, 1.06, .92]);
-    part(new THREE.CylinderGeometry(.09, .1, .2, 20), skin, [0, 2.5, 0], [1, 1, 1]);
-    part(capsule(.31, .72), bodyMaterial, [0, 1.94, 0], [1.05, 1, .72]);
-    part(capsule(.28, .22), bodyMaterial, [0, 1.34, 0], [1.05, .55, .74]);
+    // Human-scale mannequin: head, tapered torso, separate arms, legs and feet.
+    part(new THREE.SphereGeometry(.18, 32, 24), skin, [0, 2.72, 0], [.92, 1.12, .86]);
+    part(new THREE.CylinderGeometry(.075, .085, .19, 24), skin, [0, 2.47, 0], [1, 1, 1]);
+    const torsoProfile = [
+      new THREE.Vector2(.15, 0), new THREE.Vector2(.22, .08),
+      new THREE.Vector2(.22, .30), new THREE.Vector2(.25, .52),
+      new THREE.Vector2(.31, .82), new THREE.Vector2(.34, .98),
+      new THREE.Vector2(.27, 1.08), new THREE.Vector2(.14, 1.12),
+    ];
+    part(new THREE.LatheGeometry(torsoProfile, 32), bodyMaterial, [0, 1.28, 0], [1, 1, .7]);
+    part(capsule(.21, .12), bodyMaterial, [0, 1.12, 0], [1.02, .75, .72]);
     for (const side of [-1, 1]) {
-      part(capsule(.105, .56), skin, [side * .48, 1.76, 0], [1, 1, 1], [0, 0, side * -.16]);
-      part(new THREE.SphereGeometry(.11, 20, 16), skin, [side * .57, 1.33, .015], [1, 1.12, .72]);
-      part(capsule(.13, .79), skin, [side * .17, .72, 0], [1, 1, 1], [0, 0, side * .025]);
-      part(capsule(.115, .3), skin, [side * .17, .19, 0], [1, 1, 1]);
-      part(capsule(.095, .26), bodyMaterial, [side * .17, .08, .10], [1.55, .55, 2.1], [Math.PI / 2, 0, Math.PI / 2]);
+      part(capsule(.073, .39), skin, [side * .37, 1.99, 0], [1, 1, 1], [0, 0, side * .1]);
+      part(new THREE.SphereGeometry(.072, 20, 16), skin, [side * .42, 1.69, .01], [1, 1, 1]);
+      part(capsule(.061, .34), skin, [side * .44, 1.43, .015], [1, 1, 1], [0, 0, side * .035]);
+      part(capsule(.063, .09), skin, [side * .45, 1.17, .035], [1, 1, .85]);
+      part(capsule(.093, .35), skin, [side * .14, .77, 0], [1, 1, .94]);
+      part(new THREE.SphereGeometry(.087, 20, 16), skin, [side * .14, .48, 0], [1, 1, .96]);
+      part(capsule(.074, .38), skin, [side * .14, .23, 0], [1, 1, .94]);
+      part(new THREE.SphereGeometry(.075, 20, 16), bodyMaterial, [side * .14, .075, .09], [1.45, .55, 2.05]);
     }
 
     function itemImageUrl(value) {
@@ -210,11 +219,11 @@
     function addClothingMesh(item) {
       const slot = item.slot;
       const bounds = {
-        top: { width: 1.12, height: 1.15, depth: .25, y: 1.84, z: .04, kind: 'top' },
-        outer: { width: 1.27, height: 1.27, depth: .31, y: 1.88, z: .11, kind: 'top' },
-        bottom: { width: .88, height: 1.43, depth: .22, y: .79, z: .03, kind: 'bottom' },
-        scarf: { width: .46, height: .48, depth: .16, y: 2.31, z: .12, kind: 'scarf' },
-        shoes: { width: .43, height: .24, y: .09, z: .18 },
+        top: { width: .86, height: 1.03, depth: .24, y: 1.87, z: .08, kind: 'top' },
+        outer: { width: .94, height: 1.08, depth: .28, y: 1.89, z: .14, kind: 'top' },
+        bottom: { width: .72, height: 1.30, depth: .17, y: .79, z: .025, kind: 'bottom' },
+        scarf: { width: .52, height: .32, depth: .13, y: 2.34, z: .10, kind: 'scarf' },
+        shoes: { width: .68, height: .22, y: .085, z: .17 },
       }[slot];
       if (!bounds || !item.imageUrl) return;
 
@@ -222,7 +231,30 @@
       textureLoader.load(itemImageUrl(item.imageUrl), texture => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const aspect = texture.image.width / texture.image.height;
+        let crop = { left: 0, top: 0, right: texture.image.width, bottom: texture.image.height };
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = texture.image.width;
+          canvas.height = texture.image.height;
+          const context = canvas.getContext('2d', { willReadFrequently: true });
+          context.drawImage(texture.image, 0, 0);
+          const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          let left = canvas.width, top = canvas.height, right = 0, bottom = 0;
+          for (let y = 0; y < canvas.height; y++) {
+            for (let x = 0; x < canvas.width; x++) {
+              if (pixels[(y * canvas.width + x) * 4 + 3] < 24) continue;
+              left = Math.min(left, x); top = Math.min(top, y);
+              right = Math.max(right, x + 1); bottom = Math.max(bottom, y + 1);
+            }
+          }
+          if (right > left && bottom > top) crop = { left, top, right, bottom };
+        } catch (_) {}
+        const croppedWidth = crop.right - crop.left;
+        const croppedHeight = crop.bottom - crop.top;
+        texture.offset.set(crop.left / texture.image.width, 1 - crop.bottom / texture.image.height);
+        texture.repeat.set(croppedWidth / texture.image.width, croppedHeight / texture.image.height);
+        texture.needsUpdate = true;
+        const aspect = croppedWidth / croppedHeight;
         const width = Math.min(bounds.width, bounds.height * aspect);
         const height = width / aspect;
         const material = new THREE.MeshStandardMaterial({
