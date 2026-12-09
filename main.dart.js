@@ -32416,16 +32416,17 @@ _.c=a
 _.d=b
 _.e=c
 _.a=d},
-beX(a,b){var s,r,q,p,o,n=A.b([],t.m0),m=t.N,l=0
-for(;;){if(!(l<6))break
-A:{s=a[l]
+beX(a,b){var s,r,q,p,o,n,m=A.b([],t.m0),l=t.N,k=0
+for(;;){if(!(k<6))break
+A:{s=a[k]
 if(s==null)break A
-r=B.OV[l]
-q=s.b
-p=s.e
-n.push(A.af(["slot",r,"title",q,"imageUrl",p==null?"":p],m,m))}++l}r=t.z
-o=A.m_().M("fitting/index.html").a4V(A.af(["v","human-proportions-1"],m,r))
-return new A.E6("_default_document_create_element_visible",A.bd2(new A.aM0(n,o)),A.af(["tagName","iframe"],r,r),B.Bc,b)},
+r=s.a
+q=B.OV[k]
+p=s.b
+o=s.e
+m.push(A.af(["id",r,"slot",q,"title",p,"imageUrl",o==null?"":o],l,l))}++k}r=t.z
+n=A.m_().M("fitting/index.html").a4V(A.af(["v","ai-garment-shape-1"],l,r))
+return new A.E6("_default_document_create_element_visible",A.bd2(new A.aM0(m,n)),A.af(["tagName","iframe"],r,r),B.Bc,b)},
 aM0:function aM0(a,b){this.a=a
 this.b=b},
 aM_:function aM_(a,b){this.a=a
