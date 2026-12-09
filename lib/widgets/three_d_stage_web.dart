@@ -26,7 +26,10 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
 
   final fittingUrl = Uri.base
       .resolve('fitting/index.html')
-      .replace(queryParameters: {'items': jsonEncode(modelItems)});
+      .replace(queryParameters: {
+        'items': jsonEncode(modelItems),
+        'v': 'r186-fix-2',
+      });
 
   return HtmlElementView.fromTagName(
     key: key,
