@@ -121,11 +121,9 @@
     const garmentMeshes = new THREE.Group();
     const frontGarments = new THREE.Group();
     const backGarments = new THREE.Group();
-    const hoodGarments = new THREE.Group();
     frontGarments.position.z = .008;
     backGarments.position.z = -.008;
-    hoodGarments.position.z = -.17;
-    garmentMeshes.add(frontGarments, backGarments, hoodGarments);
+    garmentMeshes.add(frontGarments, backGarments);
     avatar.add(garmentMeshes);
     const bodyGroups = Object.fromEntries(
       ['head', 'torso', 'pelvis', 'upperArms', 'lowerArms', 'hands', 'legs', 'feet']
@@ -358,11 +356,12 @@
 
     let renderRevision = 0;
     let outfitGeneration = 0;
+    let matchLayeredTopSize = false;
 
     function addClothingMesh(item, revision) {
       const slot = item.slot;
       const bounds = {
-        top: { width: .62, height: 1.06, depth: .22, y: 1.87, z: 0, kind: 'top' },
+        top: { width: .68, height: 1.06, depth: .24, y: 1.89, z: 0, kind: 'top' },
         outer: { width: .68, height: 1.06, depth: .24, y: 1.89, z: 0, kind: 'top' },
         bottom: { width: .48, height: 1.35, depth: .20, y: .78, z: 0, kind: 'bottom' },
         dress: { width: .66, height: 1.73, depth: .22, y: 1.505, z: 0, kind: 'top' },
@@ -405,7 +404,10 @@
         texture.repeat.set(croppedWidth / texture.image.width, croppedHeight / texture.image.height);
         texture.needsUpdate = true;
         const aspect = croppedWidth / croppedHeight;
-        const shape = item.shape || {};
+        const shape = matchLayeredTopSize && (slot === 'top' || slot === 'outer')
+          ? { ...(item.shape || {}), widthScale: 1, lengthScale: 1, depthScale: 1,
+              shoulderRatio: 1, waistRatio: .82, hemRatio: .92 }
+          : item.shape || {};
         const widthScale = THREE.MathUtils.clamp(Number(shape.widthScale) || 1, .75, 1.25);
         const lengthScale = THREE.MathUtils.clamp(Number(shape.lengthScale) || 1, .75, 1.3);
         const depthScale = THREE.MathUtils.clamp(Number(shape.depthScale) || 1, .7, 1.3);
@@ -500,16 +502,6 @@
         if (slot === 'top' || slot === 'outer' || slot === 'dress') {
           const shoulder = THREE.MathUtils.clamp(Number(shape.shoulderRatio) || 1, .7, 1.3);
           makeNecklineYoke(width * shoulder, bounds.depth * depthScale, bounds.y + height / 2, backMaterial, .07);
-          if (/hood|후드/i.test(item.title || '')) {
-            const hood = new THREE.Mesh(
-              new THREE.SphereGeometry(.145, 32, 24, 0, Math.PI * 2, 0, Math.PI * .78),
-              backMaterial,
-            );
-            hood.position.set(0, 2.47, 0);
-            hood.scale.set(1.08, .92, .62);
-            hood.renderOrder = 2;
-            hoodGarments.add(hood);
-          }
           const sleeveLength = THREE.MathUtils.clamp(Number(shape.sleeveLength) || 1, .45, 1.2);
           const longSleeve = sleeveLength >= .78;
           for (const side of [-1, 1]) {
@@ -633,11 +625,12 @@
       });
       frontGarments.clear();
       backGarments.clear();
-      hoodGarments.clear();
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials) material.dispose();
       for (const texture of textures) texture.dispose();
       items = applyVisualGarmentTypes(nextItems);
+      matchLayeredTopSize = items.some(item => item.slot === 'top') &&
+        items.some(item => item.slot === 'outer');
       updateAvatarBodyForClothes(items);
       for (const item of items) addClothingMesh(item, revision);
       if (useAi) void refineClothesWithAi(nextItems, generation);
