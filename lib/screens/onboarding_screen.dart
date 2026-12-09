@@ -245,47 +245,45 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      for (final color in const [
-                        Color(0xFF29282B),
-                        Color(0xFFD9DCE3),
-                        Color(0xFF718093),
+                      for (final (color, label) in const [
+                        (Color(0xFF29282B), '상의'),
+                        (Color(0xFFD9DCE3), '하의'),
+                        (Color(0xFF718093), '아우터'),
                       ]) ...[
                         Expanded(
                           child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
                             decoration: BoxDecoration(
                               color: AppColors.lightImageBackground,
                               borderRadius: BorderRadius.circular(15),
                             ),
-                            child: Icon(
-                              color == const Color(0xFF29282B)
-                                  ? Icons.checkroom_rounded
-                                  : color == const Color(0xFFD9DCE3)
-                                  ? Icons.shopping_bag_outlined
-                                  : Icons.favorite_rounded,
-                              color: color,
-                              size: 39,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.checkroom_rounded,
+                                  color: color,
+                                  size: 31,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  label,
+                                  style: const TextStyle(
+                                    color: AppColors.mutedInk,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                        if (color != const Color(0xFF718093))
-                          const SizedBox(width: 7),
+                        if (label != '아우터') const SizedBox(width: 7),
                       ],
                     ],
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            left: 35,
-            bottom: 27,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.favorite, color: Colors.white, size: 20),
             ),
           ),
         ],
@@ -349,39 +347,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    for (final color in const [
-                      Color(0xFFD9DCE3),
-                      Color(0xFF34404C),
-                      AppColors.blush,
+                    for (final (color, icon, label) in const [
+                      (Color(0xFFD9DCE3), Icons.checkroom_rounded, '상의'),
+                      (Color(0xFF34404C), Icons.straighten_rounded, '하의'),
+                      (AppColors.blush, Icons.directions_walk_rounded, '신발'),
                     ]) ...[
                       Expanded(
                         child: Container(
-                          height: 57,
+                          height: 66,
                           decoration: BoxDecoration(
                             color: color,
                             borderRadius: BorderRadius.circular(13),
                           ),
-                          child: const Icon(
-                            Icons.style_rounded,
-                            color: AppColors.mutedInk,
-                            size: 27,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(icon, color: AppColors.mutedInk, size: 25),
+                              const SizedBox(height: 3),
+                              Text(
+                                label,
+                                style: const TextStyle(
+                                  color: AppColors.mutedInk,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      if (color != AppColors.blush) const SizedBox(width: 8),
+                      if (label != '신발') const SizedBox(width: 8),
                     ],
                   ],
                 ),
               ],
-            ),
-          ),
-          const Positioned(
-            right: 26,
-            top: 26,
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              color: AppColors.primaryOrange,
-              size: 27,
             ),
           ),
         ],
@@ -462,8 +461,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                 ),
-                Positioned(top: 166, left: 39, child: _mannequinHand()),
-                Positioned(top: 166, right: 39, child: _mannequinHand()),
+                Positioned(top: 161, left: 39, child: _mannequinHand()),
+                Positioned(top: 161, right: 39, child: _mannequinHand()),
                 Positioned(
                   top: 160,
                   left: 67,
@@ -575,8 +574,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                   ),
-                Positioned(top: 185, left: 62, child: _mannequinShoe()),
-                Positioned(top: 185, right: 62, child: _mannequinShoe()),
+                Positioned(top: 203, left: 62, child: _mannequinShoe()),
+                Positioned(top: 203, right: 62, child: _mannequinShoe()),
                 Positioned(
                   top: 20,
                   child: Container(
@@ -589,22 +588,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            right: 25,
-            bottom: 29,
-            child: Container(
-              padding: const EdgeInsets.all(11),
-              decoration: const BoxDecoration(
-                color: AppColors.blush,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.touch_app_rounded,
-                color: AppColors.primary,
-                size: 21,
-              ),
             ),
           ),
         ],
