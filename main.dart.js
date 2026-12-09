@@ -32425,7 +32425,7 @@ q=B.OV[k]
 p=s.b
 o=s.e
 m.push(A.af(["id",r,"slot",q,"title",p,"imageUrl",o==null?"":o],l,l))}++k}r=t.z
-n=A.m_().M("fitting/index.html").a4V(A.af(["v","volumetric-cloth-v2"],l,r))
+n=A.m_().M("fitting/index.html").a4V(A.af(["v","fitted-garments-v3"],l,r))
 return new A.E6("_default_document_create_element_visible",A.bd2(new A.aM0(m,n)),A.af(["tagName","iframe"],r,r),B.Bc,b)},
 aM0:function aM0(a,b){this.a=a
 this.b=b},
