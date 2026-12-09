@@ -17,8 +17,8 @@
   </style>
   <script type="importmap">
     { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/jsm/"
     } }
   </script>
 </head>
@@ -26,7 +26,7 @@
   <main id="stage">
     <div class="badge">STYLE PULSE · 3D CLOTHING PROTOTYPE</div>
     <div class="hint">드래그해 회전 · 두 손가락/휠로 확대</div>
-    <div id="error">3D 모델을 불러오지 못했어요.<br>인터넷 연결 후 새로고침해 주세요.</div>
+    <div id="error">3D 피팅룸을 시작하지 못했어요.</div>
   </main>
   <script type="module">
     import * as THREE from 'three';
@@ -36,6 +36,10 @@
     const params = new URLSearchParams(location.search);
     let items = [];
     try { items = JSON.parse(params.get('items') || '[]'); } catch (_) {}
+
+    if (!document.createElement('canvas').getContext('webgl2')) {
+      throw new Error('이 브라우저에서 WebGL 2를 사용할 수 없습니다.');
+    }
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#f3efeb');
@@ -240,8 +244,17 @@
     render();
   </script>
   <script>
-    window.addEventListener('error', () => { document.querySelector('#error').style.display = 'grid'; });
-    window.addEventListener('unhandledrejection', () => { document.querySelector('#error').style.display = 'grid'; });
+    const errorView = document.querySelector('#error');
+    function show3DError(message) {
+      errorView.replaceChildren(
+        document.createTextNode('3D 피팅룸을 시작하지 못했어요.'),
+        document.createElement('br'),
+        document.createTextNode(message || '페이지를 새로고침해 주세요.'),
+      );
+      errorView.style.display = 'grid';
+    }
+    window.addEventListener('error', (event) => show3DError(event.message));
+    window.addEventListener('unhandledrejection', (event) => show3DError(event.reason?.message));
   </script>
 </body>
 </html>

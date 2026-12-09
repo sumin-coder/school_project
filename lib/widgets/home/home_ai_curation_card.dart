@@ -326,15 +326,21 @@ class HomeAiCurationCard extends StatelessWidget {
               // 🎮 3D 아바타 피팅룸 바로 이동 및 착용 버튼
               SizedBox(
                 width: double.infinity,
-                height: 42,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: () => _navigateToAvatarFittingRoom(context, item),
-                  child: const Text('3D 아바타에서 착용샷 보기', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text(
+                    '3D 아바타에서 착용샷 보기',
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
