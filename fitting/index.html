@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -83,10 +83,10 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#f3efeb');
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 1.65, 5.9);
+    camera.position.set(0, 1.65, 8.1);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -96,7 +96,7 @@
     scene.add(new THREE.HemisphereLight(0xfff8f1, 0x8c7770, 2.0));
     const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
     keyLight.position.set(-3, 5, 5);
-    keyLight.castShadow = true;
+    keyLight.castShadow = false;
     keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
     const fillLight = new THREE.DirectionalLight(0xffa58e, 1.1);
@@ -110,15 +110,16 @@
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.035;
     ground.receiveShadow = true;
-    scene.add(ground);
+    ground.visible = false;
 
     const avatar = new THREE.Group();
     scene.add(avatar);
     const skin = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .78 });
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#ded8d2', roughness: .92 });
+    const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .88 });
     const seamMaterial = new THREE.MeshStandardMaterial({ color: '#f1e9e3', roughness: .8 });
     const garmentMeshes = new THREE.Group();
     avatar.add(garmentMeshes);
+    avatar.scale.setScalar(.88);
 
     function part(geometry, material, position, scale, rotation = [0, 0, 0], parent = avatar) {
       const mesh = new THREE.Mesh(geometry, material);
@@ -173,87 +174,71 @@
       part(capsule(.095, .26), bodyMaterial, [side * .17, .08, .10], [1.55, .55, 2.1], [Math.PI / 2, 0, Math.PI / 2]);
     }
 
-    const top = items.find(item => item.slot === 'top');
-    const outer = items.find(item => item.slot === 'outer');
-    const bottom = items.find(item => item.slot === 'bottom');
-    const shoes = items.find(item => item.slot === 'shoes');
-    const scarf = items.find(item => item.slot === 'scarf');
-    const defaultTop = !top && !outer;
+    function itemImageUrl(value) {
+      if (!value) return '';
+      if (/^(https?:|data:)/i.test(value)) return value;
+      const mime = value.startsWith('/9j/') ? 'image/jpeg' : value.startsWith('UklGR') ? 'image/webp' : 'image/png';
+      return `data:${mime};base64,${value}`;
+    }
 
-    function addTop(item, fallback, isOuter = false) {
-      const material = makeGarmentMaterial(garmentColor(item, fallback));
-      const scale = isOuter ? 1.12 : 1;
-      const offsetZ = isOuter ? .105 : .055;
-      const torsoPoints = isOuter
-        ? [[-.36, .98], [.36, .98], [.51, .77], [.43, .04], [.30, -.03], [0, .02], [-.30, -.03], [-.43, .04], [-.51, .77]]
-        : [[-.34, .93], [.34, .93], [.48, .76], [.39, .04], [.28, -.02], [0, .01], [-.28, -.02], [-.39, .04], [-.48, .76]];
-      const group = new THREE.Group();
-      garmentMeshes.add(group);
-      extrudedShape(torsoPoints, material, group, [0, 1.3, offsetZ], .27 * scale, .055 * scale);
-      for (const side of [-1, 1]) {
-        part(capsule(.135 * scale, .49 * scale), material,
-          [side * .47 * scale, 1.86, offsetZ], [1, 1, 1], [0, 0, side * -.25], group);
-        part(capsule(.105 * scale, .15), material,
-          [side * .60 * scale, 1.48, offsetZ + .01], [1, 1, 1], [0, 0, side * -.18], group);
-      }
-      const title = (item?.title || '').toLowerCase();
-      const hasHood = !isOuter && (!item || /후드|hoodie|hood/.test(title));
-      if (hasHood) {
-        part(new THREE.SphereGeometry(.25, 24, 18), material,
-          [0, 2.28, -.14], [1.02, .96, .82], [0, 0, 0], group);
-        part(new THREE.TorusGeometry(.145, .025, 10, 32), seamMaterial,
-          [0, 2.25, .22], [1, .82, .7], [0, 0, 0], group);
-        for (const side of [-1, 1]) {
-          part(new THREE.CylinderGeometry(.008, .008, .23, 8), seamMaterial,
-            [side * .055, 1.96, .34], [1, 1, 1], [0, 0, side * -.11], group);
+    function addClothingImage(item) {
+      const slot = item.slot;
+      const bounds = {
+        top: { width: 1.12, height: 1.15, y: 1.84, z: .31 },
+        outer: { width: 1.27, height: 1.27, y: 1.88, z: .39 },
+        bottom: { width: .88, height: 1.43, y: .79, z: .31 },
+        scarf: { width: .46, height: .48, y: 2.31, z: .39 },
+        shoes: { width: .43, height: .24, y: .09, z: .38 },
+      }[slot];
+      if (!bounds || !item.imageUrl) return;
+
+      const textureLoader = new THREE.TextureLoader();
+      textureLoader.load(itemImageUrl(item.imageUrl), texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        const aspect = texture.image.width / texture.image.height;
+        const width = Math.min(bounds.width, bounds.height * aspect);
+        const height = width / aspect;
+        const material = new THREE.MeshBasicMaterial({
+          map: texture, transparent: true, alphaTest: .015,
+          side: THREE.DoubleSide, depthWrite: false,
+        });
+        for (const x of slot === 'shoes' ? [-.17, .17] : [0]) {
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height, 8, 8), material);
+          const position = mesh.geometry.attributes.position;
+          for (let i = 0; i < position.count; i++) {
+            const px = position.getX(i);
+            position.setZ(i, .035 * (1 - Math.pow(px / (width / 2), 2)));
+          }
+          mesh.geometry.computeVertexNormals();
+          mesh.position.set(x, bounds.y, bounds.z);
+          if (slot === 'shoes' && x > 0) mesh.scale.x = -1;
+          mesh.renderOrder = slot === 'outer' ? 7 : slot === 'top' ? 6 : 5;
+          garmentMeshes.add(mesh);
         }
-      } else {
-        // Collar shape gives T-shirts and jackets a visible neckline.
-        part(new THREE.TorusGeometry(.12, .025, 8, 28), seamMaterial,
-          [0, 2.22, .24], [1.15, .78, .72], [0, 0, 0], group);
+      }, undefined, error => console.warn('Could not load clothing image', error));
+    }
+
+    function showClothes(nextItems) {
+      for (const mesh of [...garmentMeshes.children]) {
+        garmentMeshes.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.material.map?.dispose();
+        mesh.material.dispose();
       }
-      // Kangaroo pocket and a few restrained seams make the sample read as a hoodie.
-      if (hasHood) {
-        const pocket = new THREE.Mesh(new THREE.BoxGeometry(.42, .19, .025), material);
-        pocket.position.set(0, 1.52, .365 * scale + offsetZ);
-        pocket.castShadow = true;
-        group.add(pocket);
-        part(new THREE.TorusGeometry(.035, .009, 6, 14, Math.PI), seamMaterial,
-          [-.065, 1.98, .355], [1, 1, 1], [0, 0, Math.PI], group);
-        part(new THREE.TorusGeometry(.035, .009, 6, 14, Math.PI), seamMaterial,
-          [.065, 1.98, .355], [1, 1, 1], [0, 0, 0], group);
-      }
+      items = nextItems;
+      for (const item of items) addClothingImage(item);
     }
 
-    if (top) addTop(top, '#667c94');
-    else if (defaultTop) addTop(null, '#e8e8e8');
-    if (outer) addTop(outer, '#34383d', true);
+    window.addEventListener('message', event => {
+      if (event.origin !== location.origin || typeof event.data !== 'string') return;
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === 'style-pulse-outfit' && Array.isArray(message.items)) showClothes(message.items);
+      } catch (_) {}
+    });
 
-    if (bottom) {
-      const pantsMaterial = makeGarmentMaterial(garmentColor(bottom, '#343b48'));
-      extrudedShape(
-        [[-.31, 1.06], [.31, 1.06], [.34, .55], [.22, .04], [.035, .04], [0, .50], [-.035, .04], [-.22, .04], [-.34, .55]],
-        pantsMaterial, garmentMeshes, [0, .30, .12], .28, .045,
-      );
-      const waistband = new THREE.Mesh(new THREE.BoxGeometry(.62, .055, .31), pantsMaterial);
-      waistband.position.set(0, 1.34, .12);
-      waistband.castShadow = true;
-      garmentMeshes.add(waistband);
-    }
-
-    if (shoes) {
-      const shoeMaterial = makeGarmentMaterial(garmentColor(shoes, '#f0eee9'));
-      for (const side of [-1, 1]) {
-        part(new THREE.SphereGeometry(.13, 24, 16), shoeMaterial,
-          [side * .17, .08, .13], [1.5, .48, 2.3], [0, 0, side * -.08], garmentMeshes);
-      }
-    }
-    if (scarf) {
-      const scarfMaterial = makeGarmentMaterial(garmentColor(scarf, '#d28478'));
-      part(new THREE.TorusGeometry(.19, .075, 12, 32), scarfMaterial, [0, 2.39, .04], [1, .72, .8], [0, 0, 0], garmentMeshes);
-      part(new THREE.BoxGeometry(.12, .38, .09), scarfMaterial, [.09, 2.16, .20], [1, 1, 1], [0, 0, -.1], garmentMeshes);
-    }
-
+    showClothes(items);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 1.48, 0);
     controls.enableDamping = true;
