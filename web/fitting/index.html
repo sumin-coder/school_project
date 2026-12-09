@@ -12,7 +12,25 @@
     canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
     .badge { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 8px 11px; border: 1px solid rgba(222,212,205,.85); border-radius: 999px; background: rgba(255,254,252,.88); font-size: 11px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 5px 18px rgba(41,35,33,.06); backdrop-filter: blur(8px); }
     .hint { position: absolute; z-index: 1; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 999px; background: rgba(41,35,33,.72); color: white; font-size: 11px; white-space: nowrap; }
-    #error { display: none; position: absolute; inset: 0; place-items: center; padding: 24px; text-align: center; color: #827773; font-size: 14px; }
+    #error { display: none; position: absolute; z-index: 3; inset: 0; place-items: center; padding: 24px; text-align: center; color: #827773; font-size: 14px; }
+    #fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+    .mannequin { position: relative; width: 250px; height: min(72vh, 560px); min-height: 350px; }
+    .head { position: absolute; top: 3%; left: 42%; width: 16%; aspect-ratio: .82; border-radius: 48% 48% 44% 44%; background: #d9b8a2; }
+    .neck { position: absolute; top: 17%; left: 45%; width: 10%; height: 7%; background: #d9b8a2; }
+    .torso { position: absolute; top: 21%; left: 29%; width: 42%; height: 33%; border-radius: 18% 18% 12% 12%; background: #ded8d2; }
+    .arm { position: absolute; top: 23%; width: 13%; height: 34%; border-radius: 999px; background: #d9b8a2; }
+    .arm.left { left: 19%; transform: rotate(8deg); } .arm.right { right: 19%; transform: rotate(-8deg); }
+    .leg { position: absolute; top: 51%; width: 17%; height: 37%; border-radius: 8% 8% 22% 22%; background: #d9b8a2; }
+    .leg.left { left: 34%; } .leg.right { right: 34%; }
+    .shoe { position: absolute; top: 85%; width: 20%; height: 6%; border-radius: 60% 25% 20% 25%; background: #d9b8a2; }
+    .shoe.left { left: 28%; } .shoe.right { right: 28%; transform: scaleX(-1); }
+    .garment { position: absolute; z-index: 1; filter: drop-shadow(0 8px 8px #352c281c); }
+    .garment.top, .garment.outer { top: 20%; left: 25%; width: 50%; height: 37%; border-radius: 20% 20% 12% 12%; background: #687487; clip-path: polygon(18% 0,38% 0,50% 8%,62% 0,82% 0,100% 20%,84% 43%,78% 32%,78% 100%,22% 100%,22% 32%,16% 43%,0 20%); }
+    .garment.outer { top: 19%; left: 21%; width: 58%; height: 40%; background: #42464b; }
+    .garment.bottom { top: 50%; left: 33%; width: 34%; height: 39%; background: #343b48; clip-path: polygon(0 0,100% 0,94% 100%,56% 100%,50% 27%,44% 100%,6% 100%); }
+    .garment.scarf { top: 18%; left: 40%; width: 20%; height: 14%; border: 12px solid #d28478; border-bottom-color: transparent; border-radius: 50%; }
+    .fallback-label { position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); padding: 7px 11px; border-radius: 999px; background: #fffdfa; color: #827773; font-size: 11px; white-space: nowrap; }
+    #stage canvas { position: relative; z-index: 1; opacity: 0; transition: opacity .2s ease; }
     @media (max-width: 600px) { .badge { top: 9px; left: 9px; font-size: 10px; } .hint { bottom: 9px; font-size: 10px; } }
   </style>
   <script type="importmap">
@@ -27,7 +45,28 @@
     <div class="badge">STYLE PULSE · 3D CLOTHING PROTOTYPE</div>
     <div class="hint">드래그해 회전 · 두 손가락/휠로 확대</div>
     <div id="error">3D 피팅룸을 시작하지 못했어요.</div>
+    <div id="fallback" aria-label="3D 모델 연결 중">
+      <div class="mannequin">
+        <div class="head"></div><div class="neck"></div><div class="arm left"></div><div class="arm right"></div>
+        <div class="leg left"></div><div class="leg right"></div><div class="shoe left"></div><div class="shoe right"></div><div class="torso"></div>
+        <div id="fallback-clothes"></div>
+        <div class="fallback-label">3D 모델을 연결하고 있어요</div>
+      </div>
+    </div>
   </main>
+  <script>
+    const fallbackClothes = document.querySelector('#fallback-clothes');
+    try {
+      const fallbackItems = JSON.parse(new URLSearchParams(location.search).get('items') || '[]');
+      for (const item of fallbackItems) {
+        if (!['top', 'outer', 'bottom', 'scarf'].includes(item.slot)) continue;
+        const piece = document.createElement('div');
+        piece.className = `garment ${item.slot}`;
+        if (/^#[0-9a-f]{6}$/i.test(item.color || '')) piece.style.backgroundColor = item.color;
+        fallbackClothes.append(piece);
+      }
+    } catch (_) {}
+  </script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -239,6 +278,8 @@
     function render() {
       controls.update();
       renderer.render(scene, camera);
+      renderer.domElement.style.opacity = '1';
+      document.querySelector('#fallback').style.display = 'none';
       requestAnimationFrame(render);
     }
     render();
