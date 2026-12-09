@@ -116,7 +116,6 @@
     scene.add(avatar);
     const skin = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .78 });
     const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#d9b8a2', roughness: .88 });
-    const seamMaterial = new THREE.MeshStandardMaterial({ color: '#f1e9e3', roughness: .8 });
     const garmentMeshes = new THREE.Group();
     avatar.add(garmentMeshes);
     avatar.scale.setScalar(.88);
@@ -132,35 +131,6 @@
       return mesh;
     }
     function capsule(radius, length) { return new THREE.CapsuleGeometry(radius, length, 6, 16); }
-    function makeGarmentMaterial(color) {
-      return new THREE.MeshStandardMaterial({ color, roughness: .88, metalness: 0 });
-    }
-    function garmentColor(item, fallback) {
-      const rawColor = (item?.color || '').trim();
-      if (/^#[0-9a-f]{6}$/i.test(rawColor)) return rawColor;
-      const value = `${rawColor} ${item?.title || ''}`.toLowerCase();
-      const colors = [
-        [/검정|블랙|black/, '#292727'], [/회색|그레이|grey|gray/, '#9c9a9b'],
-        [/흰색|화이트|white/, '#f2eee9'], [/네이비|남색|navy/, '#26364b'],
-        [/파랑|블루|blue/, '#4878a2'], [/빨강|레드|red/, '#b83c3c'],
-        [/초록|그린|green/, '#48735c'], [/베이지|크림|beige|cream/, '#c6ad8d'],
-        [/갈색|브라운|brown/, '#795843'], [/분홍|핑크|pink/, '#d98796'],
-      ];
-      return colors.find(([pattern]) => pattern.test(value))?.[1] || fallback;
-    }
-    function extrudedShape(points, material, parent, position, depth = .22, bevel = .045) {
-      const shape = new THREE.Shape();
-      shape.moveTo(points[0][0], points[0][1]);
-      for (const point of points.slice(1)) shape.lineTo(point[0], point[1]);
-      shape.closePath();
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth, bevelEnabled: true, bevelSegments: 3, steps: 1,
-        bevelSize: bevel, bevelThickness: bevel, curveSegments: 8,
-      });
-      geometry.computeVertexNormals();
-      return part(geometry, material, position, [1, 1, 1], [0, 0, 0], parent);
-    }
-
     // Stylized, full 3D mannequin with clean proportions.
     part(capsule(.22, .05), skin, [0, 2.76, 0], [1, 1.06, .92]);
     part(new THREE.CylinderGeometry(.09, .1, .2, 20), skin, [0, 2.5, 0], [1, 1, 1]);
@@ -181,14 +151,70 @@
       return `data:${mime};base64,${value}`;
     }
 
-    function addClothingImage(item) {
+    function makeGarmentGeometry(width, height, depth, kind, back = false) {
+      const columns = 32;
+      const rows = 28;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      const profile = kind === 'bottom'
+        ? [[0, .52], [.52, .58], [.78, .86], [1, .96]]
+        : kind === 'scarf'
+        ? [[0, .92], [1, 1]]
+        : [[0, .76], [.42, .73], [.78, .92], [1, 1]];
+      const widthAt = value => {
+        for (let i = 1; i < profile.length; i++) {
+          if (value <= profile[i][0]) {
+            const [fromY, fromWidth] = profile[i - 1];
+            const [toY, toWidth] = profile[i];
+            const amount = (value - fromY) / (toY - fromY);
+            return fromWidth + (toWidth - fromWidth) * amount;
+          }
+        }
+        return 1;
+      };
+
+      for (let row = 0; row <= rows; row++) {
+        const v = row / rows;
+        const radiusX = width * widthAt(v) / 2;
+        const radiusZ = depth * (kind === 'bottom' && v < .55 ? .7 : 1);
+        const y = (v - .5) * height;
+        for (let column = 0; column <= columns; column++) {
+          const u = column / columns;
+          const angle = (back ? Math.PI / 2 : -Math.PI / 2) + u * Math.PI;
+          positions.push(
+            Math.sin(angle) * radiusX,
+            y,
+            Math.cos(angle) * radiusZ + (back ? 0 : .035),
+          );
+          uvs.push(back ? 1 - u : u, v);
+        }
+      }
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const a = row * (columns + 1) + column;
+          const b = a + 1;
+          const c = a + columns + 1;
+          const d = c + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+
+    function addClothingMesh(item) {
       const slot = item.slot;
       const bounds = {
-        top: { width: 1.12, height: 1.15, y: 1.84, z: .31 },
-        outer: { width: 1.27, height: 1.27, y: 1.88, z: .39 },
-        bottom: { width: .88, height: 1.43, y: .79, z: .31 },
-        scarf: { width: .46, height: .48, y: 2.31, z: .39 },
-        shoes: { width: .43, height: .24, y: .09, z: .38 },
+        top: { width: 1.12, height: 1.15, depth: .25, y: 1.84, z: .04, kind: 'top' },
+        outer: { width: 1.27, height: 1.27, depth: .31, y: 1.88, z: .11, kind: 'top' },
+        bottom: { width: .88, height: 1.43, depth: .22, y: .79, z: .03, kind: 'bottom' },
+        scarf: { width: .46, height: .48, depth: .16, y: 2.31, z: .12, kind: 'scarf' },
+        shoes: { width: .43, height: .24, y: .09, z: .18 },
       }[slot];
       if (!bounds || !item.imageUrl) return;
 
@@ -199,20 +225,27 @@
         const aspect = texture.image.width / texture.image.height;
         const width = Math.min(bounds.width, bounds.height * aspect);
         const height = width / aspect;
-        const material = new THREE.MeshBasicMaterial({
+        const material = new THREE.MeshStandardMaterial({
           map: texture, transparent: true, alphaTest: .015,
-          side: THREE.DoubleSide, depthWrite: false,
+          roughness: .92, side: THREE.FrontSide, depthWrite: false,
         });
-        for (const x of slot === 'shoes' ? [-.17, .17] : [0]) {
-          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height, 8, 8), material);
-          const position = mesh.geometry.attributes.position;
-          for (let i = 0; i < position.count; i++) {
-            const px = position.getX(i);
-            position.setZ(i, .035 * (1 - Math.pow(px / (width / 2), 2)));
+        if (slot === 'shoes') {
+          for (const x of [-.17, .17]) {
+            const shoe = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), material);
+            shoe.position.set(x, bounds.y, bounds.z);
+            shoe.scale.set(width * .48, height * .45, height * .85);
+            if (x > 0) shoe.scale.x *= -1;
+            shoe.renderOrder = 5;
+            garmentMeshes.add(shoe);
           }
-          mesh.geometry.computeVertexNormals();
-          mesh.position.set(x, bounds.y, bounds.z);
-          if (slot === 'shoes' && x > 0) mesh.scale.x = -1;
+          return;
+        }
+        for (const back of [true, false]) {
+          const mesh = new THREE.Mesh(
+            makeGarmentGeometry(width, height, bounds.depth, bounds.kind, back),
+            material,
+          );
+          mesh.position.set(0, bounds.y, bounds.z);
           mesh.renderOrder = slot === 'outer' ? 7 : slot === 'top' ? 6 : 5;
           garmentMeshes.add(mesh);
         }
@@ -220,14 +253,15 @@
     }
 
     function showClothes(nextItems) {
+      const textures = new Set(garmentMeshes.children.map(mesh => mesh.material.map).filter(Boolean));
       for (const mesh of [...garmentMeshes.children]) {
         garmentMeshes.remove(mesh);
         mesh.geometry.dispose();
-        mesh.material.map?.dispose();
         mesh.material.dispose();
       }
+      for (const texture of textures) texture.dispose();
       items = nextItems;
-      for (const item of items) addClothingImage(item);
+      for (const item of items) addClothingMesh(item);
     }
 
     window.addEventListener('message', event => {
