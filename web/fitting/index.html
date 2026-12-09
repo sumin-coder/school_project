@@ -119,7 +119,7 @@
     const garmentMeshes = new THREE.Group();
     avatar.add(garmentMeshes);
     const bodyGroups = Object.fromEntries(
-      ['head', 'torso', 'pelvis', 'upperArms', 'lowerArms', 'legs', 'feet']
+      ['head', 'torso', 'pelvis', 'upperArms', 'lowerArms', 'hands', 'legs', 'feet']
         .map(name => [name, new THREE.Group()]),
     );
     for (const group of Object.values(bodyGroups)) avatar.add(group);
@@ -152,6 +152,8 @@
       part(new THREE.SphereGeometry(.072, 20, 16), skin, [side * .42, 1.69, .01], [1, 1, 1], [0, 0, 0], bodyGroups.lowerArms);
       part(capsule(.061, .34), skin, [side * .44, 1.43, .015], [1, 1, 1], [0, 0, side * .035], bodyGroups.lowerArms);
       part(capsule(.063, .09), skin, [side * .45, 1.17, .035], [1, 1, .85], [0, 0, 0], bodyGroups.lowerArms);
+      part(capsule(.052, .09), skin, [side * .45, 1.0, .05], [.9, 1, .72], [0, 0, side * .05], bodyGroups.hands);
+      part(capsule(.025, .055), skin, [side * .405, 1.04, .06], [1, 1, .8], [0, 0, side * .45], bodyGroups.hands);
       part(capsule(.093, .35), skin, [side * .14, .77, 0], [1, 1, .94], [0, 0, 0], bodyGroups.legs);
       part(new THREE.SphereGeometry(.087, 20, 16), skin, [side * .14, .48, 0], [1, 1, .96], [0, 0, 0], bodyGroups.legs);
       part(capsule(.074, .38), skin, [side * .14, .23, 0], [1, 1, .94], [0, 0, 0], bodyGroups.legs);
@@ -308,6 +310,19 @@
       return geometry;
     }
 
+    function addHorizontalGarmentCap(radiusX, radiusZ, y, material, side = 0, innerRadius = 0, bottom = false) {
+      const geometry = innerRadius > 0
+        ? new THREE.RingGeometry(innerRadius, radiusX, 32)
+        : new THREE.CircleGeometry(radiusX, 32);
+      const cap = new THREE.Mesh(geometry, material);
+      cap.scale.y = radiusZ / Math.max(radiusX, .001);
+      cap.rotation.x = bottom ? Math.PI / 2 : -Math.PI / 2;
+      cap.position.set(side, y, 0);
+      cap.renderOrder = 7;
+      garmentMeshes.add(cap);
+      return cap;
+    }
+
     let renderRevision = 0;
     let outfitGeneration = 0;
 
@@ -425,6 +440,10 @@
               leg.renderOrder = 5;
               garmentMeshes.add(leg);
             }
+            const legTopRadiusX = .115 * widthScale;
+            const legBottomRadiusX = legTopRadiusX * .78 * THREE.MathUtils.clamp((Number(shape.legWidth) || .5) / .5, .7, 1.25);
+            addHorizontalGarmentCap(legTopRadiusX, .095 * depthScale, bounds.y + height / 2, backMaterial, side * .14);
+            addHorizontalGarmentCap(legBottomRadiusX, .095 * depthScale * .78, bounds.y - height / 2, backMaterial, side * .14, 0, true);
           }
           for (const back of [true, false]) {
             const waist = new THREE.Mesh(
@@ -435,6 +454,8 @@
             waist.renderOrder = 5;
             garmentMeshes.add(waist);
           }
+          addHorizontalGarmentCap(.46 * widthScale * .86 / 2, .16 * depthScale / 2 + .025, 1.29, backMaterial);
+          addHorizontalGarmentCap(.46 * widthScale * .55 / 2, .16 * depthScale / 2 + .025, 1.07, backMaterial, 0, 0, true);
           texture.dispose();
           return;
         }
@@ -443,23 +464,39 @@
           const sleeveLength = THREE.MathUtils.clamp(Number(shape.sleeveLength) || 1, .45, 1.2);
           const longSleeve = sleeveLength >= .78;
           for (const side of [-1, 1]) {
-            const upperSleeve = new THREE.Mesh(capsule(.095, .36), backMaterial);
-            upperSleeve.position.set(side * .37, 1.99, 0);
-            upperSleeve.rotation.z = side * .1;
-            upperSleeve.renderOrder = slot === 'outer' ? 7 : 6;
-            garmentMeshes.add(upperSleeve);
             if (longSleeve) {
-              const lowerSleeve = new THREE.Mesh(capsule(.075, .30), backMaterial);
-              lowerSleeve.position.set(side * .44, 1.43, .012);
-              lowerSleeve.rotation.z = side * .035;
-              lowerSleeve.renderOrder = slot === 'outer' ? 7 : 6;
-              garmentMeshes.add(lowerSleeve);
+              const sleeve = new THREE.Mesh(capsule(.083, 1.08), backMaterial);
+              sleeve.position.set(side * .405, 1.72, .015);
+              sleeve.rotation.z = side * .075;
+              sleeve.renderOrder = slot === 'outer' ? 7 : 6;
+              garmentMeshes.add(sleeve);
+            } else {
+              const sleeve = new THREE.Mesh(capsule(.095, .36), backMaterial);
+              sleeve.position.set(side * .37, 1.99, 0);
+              sleeve.rotation.z = side * .1;
+              sleeve.renderOrder = slot === 'outer' ? 7 : 6;
+              garmentMeshes.add(sleeve);
             }
           }
           const centerX = texture.offset.x + texture.repeat.x * .2;
           texture.offset.x = centerX;
           texture.repeat.x *= .6;
           texture.needsUpdate = true;
+        }
+
+        if (slot === 'top' || slot === 'outer') {
+          const shellOffset = .13;
+          const depth = bounds.depth * depthScale;
+          const shoulder = THREE.MathUtils.clamp(Number(shape.shoulderRatio) || 1, .7, 1.3);
+          const hem = THREE.MathUtils.clamp(Number(shape.hemRatio) || .9, .55, 1.15);
+          addHorizontalGarmentCap(
+            width * shoulder / 2, depth / 2 + shellOffset + .022,
+            bounds.y + height / 2, backMaterial, 0, .065,
+          );
+          addHorizontalGarmentCap(
+            width * hem / 2, depth / 2 + shellOffset,
+            bounds.y - height / 2, backMaterial, 0, 0, true,
+          );
         }
 
         for (const back of [true, false]) {
