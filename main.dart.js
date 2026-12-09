@@ -32556,7 +32556,7 @@ q=B.Qs[k]
 p=s.b
 o=s.f
 m.push(A.ad(["id",r,"slot",q,"title",p,"imageUrl",o==null?"":o],l,l))}++k}r=t.z
-n=A.m6().M("fitting/index.html").a58(A.ad(["v","fitted-avatar-v14"],l,r))
+n=A.m6().M("fitting/index.html").a58(A.ad(["v","fitted-avatar-v15"],l,r))
 return new A.Ed("_default_document_create_element_visible",A.bdE(new A.aMy(m,n)),A.ad(["tagName","iframe"],r,r),B.Bw,b)},
 aMy:function aMy(a,b){this.a=a
 this.b=b},
