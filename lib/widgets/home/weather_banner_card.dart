@@ -74,8 +74,22 @@ class WeatherBannerCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 9),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(weather.translatedCondition, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.mutedInk)),
+                        padding: const EdgeInsets.only(bottom: 1),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: AppColors.blush,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            weather.translatedCondition,
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
