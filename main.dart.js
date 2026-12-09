@@ -32424,7 +32424,7 @@ r=B.OV[l]
 q=s.b
 p=s.e
 n.push(A.af(["slot",r,"title",q,"imageUrl",p==null?"":p],m,m))}++l}r=t.z
-o=A.m_().M("fitting/index.html").a4V(A.af(["v","real-clothes-1"],m,r))
+o=A.m_().M("fitting/index.html").a4V(A.af(["v","human-proportions-1"],m,r))
 return new A.E6("_default_document_create_element_visible",A.bd2(new A.aM0(n,o)),A.af(["tagName","iframe"],r,r),B.Bc,b)},
 aM0:function aM0(a,b){this.a=a
 this.b=b},
