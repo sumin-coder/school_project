@@ -120,7 +120,7 @@ class _EntryGateState extends State<_EntryGate> {
     final preferences = await SharedPreferences.getInstance();
     return _EntryDecision(
       email,
-      preferences.getBool('style_pulse_onboarding_complete') ?? false,
+      preferences.getBool('style_pulse_onboarding_complete_v2') ?? false,
     );
   }
 

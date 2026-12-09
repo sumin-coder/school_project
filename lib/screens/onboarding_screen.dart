@@ -123,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       final preferences = await SharedPreferences.getInstance();
       await preferences.setString('style_pulse_style_preference', _style);
-      await preferences.setBool('style_pulse_onboarding_complete', true);
+      await preferences.setBool('style_pulse_onboarding_complete_v2', true);
       if (mounted) widget.onComplete();
     } catch (_) {
       if (mounted) setState(() => _saving = false);
