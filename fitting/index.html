@@ -29,6 +29,8 @@
     .garment.top, .garment.outer { top: 20%; left: 25%; width: 50%; height: 37%; border-radius: 20% 20% 12% 12%; background: #687487; clip-path: polygon(18% 0,38% 0,50% 8%,62% 0,82% 0,100% 20%,84% 43%,78% 32%,78% 100%,22% 100%,22% 32%,16% 43%,0 20%); }
     .garment.outer { top: 19%; left: 21%; width: 58%; height: 40%; background: #42464b; }
     .garment.bottom { top: 50%; left: 33%; width: 34%; height: 39%; background: #343b48; clip-path: polygon(0 0,100% 0,94% 100%,56% 100%,50% 27%,44% 100%,6% 100%); }
+    .garment.dress { top: 19%; left: 31%; width: 38%; height: 65%; background: #d7a29a; clip-path: polygon(28% 0,72% 0,100% 15%,88% 38%,82% 100%,18% 100%,12% 38%,0 15%); }
+    .garment.skirt { top: 49%; left: 32%; width: 36%; height: 34%; background: #c58f86; clip-path: polygon(25% 0,75% 0,100% 100%,0 100%); }
     .garment.scarf { top: 18%; left: 40%; width: 20%; height: 14%; border: 12px solid #d28478; border-bottom-color: transparent; border-radius: 50%; }
     .fallback-label { position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); padding: 7px 11px; border-radius: 999px; background: #fffdfa; color: #827773; font-size: 11px; white-space: nowrap; }
     #stage canvas { position: relative; z-index: 1; opacity: 0; transition: opacity .2s ease; }
@@ -59,7 +61,7 @@
     try {
       const fallbackItems = JSON.parse(new URLSearchParams(location.search).get('items') || '[]');
       for (const item of fallbackItems) {
-        if (!['top', 'outer', 'bottom', 'scarf'].includes(item.slot)) continue;
+        if (!['top', 'outer', 'bottom', 'dress', 'skirt', 'scarf'].includes(item.slot)) continue;
         const piece = document.createElement('div');
         piece.className = `garment ${item.slot}`;
         if (/^#[0-9a-f]{6}$/i.test(item.color || '')) piece.style.backgroundColor = item.color;
@@ -164,17 +166,19 @@
 
     function updateAvatarBodyForClothes(wearables) {
       const visibleWearables = wearables.filter(item => item.imageUrl);
-      const hasTop = visibleWearables.some(item => item.slot === 'top' || item.slot === 'outer');
+      const hasTop = visibleWearables.some(item => item.slot === 'top' || item.slot === 'outer' || item.slot === 'dress');
       const hasBottom = visibleWearables.some(item => item.slot === 'bottom');
+      const hasDress = visibleWearables.some(item => item.slot === 'dress');
+      const hasSkirt = visibleWearables.some(item => item.slot === 'skirt');
       const hasShoes = visibleWearables.some(item => item.slot === 'shoes');
       const hasLongSleeve = visibleWearables.some(item =>
-        (item.slot === 'top' || item.slot === 'outer') && (Number(item.shape?.sleeveLength) || 1) >= .78,
+        (item.slot === 'top' || item.slot === 'outer' || item.slot === 'dress') && (Number(item.shape?.sleeveLength) || 1) >= .78,
       );
       bodyGroups.torso.visible = !hasTop;
-      bodyGroups.pelvis.visible = !hasBottom;
+      bodyGroups.pelvis.visible = !hasBottom && !hasDress && !hasSkirt;
       bodyGroups.upperArms.visible = !hasTop;
       bodyGroups.lowerArms.visible = !hasLongSleeve;
-      bodyGroups.legs.visible = !hasBottom;
+      bodyGroups.legs.visible = !hasBottom && !hasDress;
       bodyGroups.feet.visible = !hasShoes;
     }
 
@@ -197,6 +201,8 @@
       const leg = THREE.MathUtils.clamp(Number(shape.legWidth) || .5, .25, .8);
       const profile = kind === 'bottom'
         ? [[0, leg], [.52, leg * 1.08], [.78, waist], [1, Math.max(waist, .86)]]
+        : kind === 'skirt'
+        ? [[0, 1], [.18, .96], [1, .58]]
         : kind === 'scarf'
         ? [[0, .92], [1, 1]]
         : [[0, hem], [.42, waist], [.78, shoulder * .92], [1, shoulder]];
@@ -331,6 +337,8 @@
         top: { width: .62, height: .90, depth: .22, y: 1.87, z: 0, kind: 'top' },
         outer: { width: .68, height: .94, depth: .24, y: 1.89, z: 0, kind: 'top' },
         bottom: { width: .48, height: 1.35, depth: .20, y: .78, z: 0, kind: 'bottom' },
+        dress: { width: .66, height: 1.68, depth: .22, y: 1.48, z: 0, kind: 'top' },
+        skirt: { width: .70, height: .88, depth: .21, y: .99, z: 0, kind: 'skirt' },
         scarf: { width: .52, height: .32, depth: .12, y: 2.34, z: 0, kind: 'scarf' },
         shoes: { width: .68, height: .22, y: .085, z: .12 },
       }[slot];
@@ -459,7 +467,7 @@
           return;
         }
 
-        if (slot === 'top' || slot === 'outer') {
+        if (slot === 'top' || slot === 'outer' || slot === 'dress') {
           const sleeveLength = THREE.MathUtils.clamp(Number(shape.sleeveLength) || 1, .45, 1.2);
           const longSleeve = sleeveLength >= .78;
           for (const side of [-1, 1]) {
@@ -483,16 +491,18 @@
           texture.needsUpdate = true;
         }
 
-        if (slot === 'top' || slot === 'outer') {
+        if (slot === 'top' || slot === 'outer' || slot === 'dress' || slot === 'skirt') {
           const depth = bounds.depth * depthScale;
           const shoulder = THREE.MathUtils.clamp(Number(shape.shoulderRatio) || 1, .7, 1.3);
           const hem = THREE.MathUtils.clamp(Number(shape.hemRatio) || .9, .55, 1.15);
+          const topWidth = slot === 'skirt' ? .58 : shoulder;
+          const bottomWidth = slot === 'dress' ? .88 : slot === 'skirt' ? 1 : hem;
           addHorizontalGarmentCap(
-            width * shoulder / 2, depth + .008,
-            bounds.y + height / 2, backMaterial, 0, .065,
+            width * topWidth / 2, depth + .008,
+            bounds.y + height / 2, backMaterial, 0, slot === 'dress' ? .065 : 0,
           );
           addHorizontalGarmentCap(
-            width * hem / 2, depth + .005,
+            width * bottomWidth / 2, depth + .005,
             bounds.y - height / 2, backMaterial, 0, 0, true,
           );
         }
