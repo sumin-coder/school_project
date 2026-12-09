@@ -337,7 +337,7 @@ class HomeAiCurationCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text(
-                    '3D 아바타에서 착용샷 보기',
+                    '3D 아바타에서 입어보기',
                     maxLines: 1,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.bold),
