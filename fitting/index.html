@@ -165,8 +165,7 @@
       part(new THREE.SphereGeometry(.087, 20, 16), skin, [side * .14, .48, 0], [1, 1, .96], [0, 0, 0], bodyGroups.legs);
       part(capsule(.074, .38), skin, [side * .14, .23, 0], [1, 1, .94], [0, 0, 0], bodyGroups.legs);
       // Feet are forward-facing, with a heel and a tapered toe instead of flattened spheres.
-      part(new THREE.SphereGeometry(.09, 24, 18), skin, [side * .14, .09, .015], [1.05, .72, 1.15], [0, 0, 0], bodyGroups.feet);
-      part(new THREE.SphereGeometry(.105, 24, 18), skin, [side * .14, .075, .12], [1.18, .62, 1.7], [0, 0, 0], bodyGroups.feet);
+      part(capsule(.07, .14), skin, [side * .14, .075, .075], [1.08, .82, 1.1], [Math.PI / 2, 0, 0], bodyGroups.feet);
     }
 
     function updateAvatarBodyForClothes(wearables) {

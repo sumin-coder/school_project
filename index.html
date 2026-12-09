@@ -31,8 +31,50 @@
 
   <title>style_pulse</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    #style-pulse-splash { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; overflow: hidden; color: #292321; background: radial-gradient(circle at 50% 40%, #fffaf6 0, #f5e8e2 48%, #f3efeb 100%); transition: opacity .42s ease, visibility .42s ease; }
+    #style-pulse-splash.done { opacity: 0; visibility: hidden; }
+    #style-pulse-splash::before, #style-pulse-splash::after { content: ''; position: absolute; width: min(75vw, 680px); aspect-ratio: 1; border: 1px solid rgba(255,111,97,.14); border-radius: 42% 58% 61% 39%; animation: pulse-orbit 3s ease-in-out infinite; }
+    #style-pulse-splash::after { width: min(58vw, 500px); animation-delay: -.8s; animation-direction: reverse; }
+    .splash-brand { position: relative; display: grid; justify-items: center; gap: 17px; animation: brand-arrive .8s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-mark { display: grid; width: 86px; height: 86px; place-items: center; border-radius: 28px; color: white; background: linear-gradient(140deg,#ff8e53,#ff6f61 62%,#f15a62); box-shadow: 0 18px 42px #ff6f6140; animation: mark-float 1.7s ease-in-out .25s infinite alternate; }
+    .splash-mark svg { width: 46px; height: 46px; }
+    .splash-title { font: 800 16px/1.2 system-ui,sans-serif; letter-spacing: .2em; }
+    .splash-caption { margin-top: -10px; color: #827773; font: 500 12px/1.4 system-ui,sans-serif; letter-spacing: .04em; }
+    .splash-glint { position: absolute; color: #d4af37; animation: glint 1.4s ease-in-out infinite alternate; }
+    .splash-glint.one { top: -20px; right: -35px; font-size: 24px; }
+    .splash-glint.two { left: -40px; bottom: 23px; font-size: 17px; animation-delay: -.7s; }
+    @keyframes brand-arrive { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes mark-float { to { transform: translateY(-7px) rotate(-3deg); } }
+    @keyframes pulse-orbit { 50% { transform: rotate(14deg) scale(1.06); border-color: #ff6f6128; } }
+    @keyframes glint { to { opacity: .35; transform: scale(.72) rotate(28deg); } }
+    @media (prefers-reduced-motion: reduce) { #style-pulse-splash *, #style-pulse-splash::before, #style-pulse-splash::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+  </style>
 </head>
 <body>
+  <div id="style-pulse-splash" role="status" aria-label="Style Pulse 불러오는 중">
+    <div class="splash-brand">
+      <span class="splash-glint one">✦</span><span class="splash-glint two">✧</span>
+      <div class="splash-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M23 9a4 4 0 1 1 5 3.8c-1.7.5-2.7 1.8-2.7 3.4v1.2M7 32l17-10 17 10H7Z" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 32v4h26v-4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="splash-title">STYLE PULSE</div>
+      <div class="splash-caption">나만의 스타일을 발견하는 시간</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const splash = document.getElementById('style-pulse-splash');
+      const started = performance.now();
+      let finished = false;
+      const dismiss = () => {
+        if (finished || !document.querySelector('flt-glass-pane')) return;
+        finished = true;
+        setTimeout(() => splash.classList.add('done'), Math.max(0, 1050 - (performance.now() - started)));
+        setTimeout(() => splash.remove(), 1550);
+      };
+      new MutationObserver(dismiss).observe(document.body, {childList: true, subtree: true});
+      setTimeout(() => { if (!finished) { splash.classList.add('done'); setTimeout(() => splash.remove(), 500); } }, 7000);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
