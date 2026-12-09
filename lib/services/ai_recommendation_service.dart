@@ -89,6 +89,7 @@ $clothesDescription
 - 상황(TPO): $selectedTpo (만약 '전체'라면 캐주얼, 데이트, 비즈니스 등 다양한 스타일로 골고루 섞어줘)
 - ★최우선 가이드라인★: [사용자 옷장 목록]에서 [★사용자가 즐겨찾기 찜한 최우선 선호 의류] 표기가 된 옷들을 가능한 최우선으로 조합해서 코디를 만들어줘.
 - 반드시 위의 [사용자 옷장 목록]에 있는 아이템 이름(title)들만 조합해서 상의(top), 하의(bottom), 아우터(outer), 신발(shoes)을 골라줘.
+- 원피스가 있으면 top 필드에 원피스 이름을 넣고 bottom은 '없음'으로 해줘. 치마는 bottom 필드에 넣어줘.
 - 결과는 반드시 아래와 같은 순수 JSON 배열 형식으로만 응답해줘. (마크다운 백틱 ```json 등 다른 설명글은 절대 포함하지 말고 오직 JSON 배열만 출력할 것)
 
 [
@@ -181,12 +182,13 @@ $clothesDescription
       });
 
     final tops = sortedClothes.where((c) => c.category == '상의').toList();
-    final bottoms = sortedClothes.where((c) => c.category == '하의').toList();
+    final dresses = sortedClothes.where((c) => c.category == '원피스').toList();
+    final bottoms = sortedClothes.where((c) => c.category == '하의' || c.category == '치마').toList();
     final outers = sortedClothes.where((c) => c.category == '아우터').toList();
     final shoesList = sortedClothes.where((c) => c.category == '신발/잡화').toList();
 
-    String topName = tops.isNotEmpty ? tops.first.title : (sortedClothes.isNotEmpty ? sortedClothes.first.title : '니트');
-    String bottomName = bottoms.isNotEmpty ? bottoms.first.title : '슬랙스';
+    String topName = tops.isNotEmpty ? tops.first.title : (dresses.isNotEmpty ? dresses.first.title : (sortedClothes.isNotEmpty ? sortedClothes.first.title : '니트'));
+    String bottomName = dresses.isNotEmpty && tops.isEmpty ? '없음' : (bottoms.isNotEmpty ? bottoms.first.title : '슬랙스');
     String outerName = (weather.temperature < 18 && outers.isNotEmpty) ? outers.first.title : '없음';
     String shoesName = shoesList.isNotEmpty ? shoesList.first.title : '스니커즈';
 

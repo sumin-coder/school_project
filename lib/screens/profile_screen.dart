@@ -130,6 +130,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final totalCount = widget.clothes.length;
     final topsCount = widget.clothes.where((c) => c.category == '상의').length;
     final bottomsCount = widget.clothes.where((c) => c.category == '하의').length;
+    final dressesCount = widget.clothes.where((c) => c.category == '원피스').length;
+    final skirtsCount = widget.clothes.where((c) => c.category == '치마').length;
     final outersCount = widget.clothes.where((c) => c.category == '아우터').length;
     final shoesCount = widget.clothes
         .where((c) => c.category == '신발/잡화')
@@ -218,6 +220,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   count: '$favoriteCount개',
                   icon: Icons.favorite,
                 ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                StatCard(
+                  title: '원피스',
+                  count: '$dressesCount개',
+                  icon: Icons.checkroom,
+                ),
+                const SizedBox(width: 10),
+                StatCard(
+                  title: '치마',
+                  count: '$skirtsCount개',
+                  icon: Icons.woman,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(child: SizedBox()),
               ],
             ),
             const SizedBox(height: 24),

@@ -7,7 +7,7 @@ import 'package:web/web.dart' as web;
 import '../models/cloth_item.dart';
 
 Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
-  const slots = ['top', 'bottom', 'outer', 'shoes', 'scarf', 'accessory'];
+  const slots = ['top', 'bottom', 'outer', 'dress', 'skirt', 'shoes', 'scarf', 'accessory'];
   final modelItems = <Map<String, String>>[];
   for (var index = 0; index < items.length && index < slots.length; index++) {
     final item = items[index];
@@ -21,7 +21,7 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
   }
 
   final fittingUrl = Uri.base.resolve('fitting/index.html').replace(
-    queryParameters: {'v': 'fitted-avatar-v6'},
+    queryParameters: {'v': 'fitted-avatar-v7'},
   );
 
   return HtmlElementView.fromTagName(

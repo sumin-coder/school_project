@@ -194,7 +194,7 @@ class _AddClothDialogState extends State<AddClothDialog> {
             DropdownButtonFormField<String>(
               initialValue: _category,
               decoration: const InputDecoration(labelText: '카테고리'),
-              items: ['상의', '하의', '아우터', '신발/잡화']
+              items: ['상의', '하의', '원피스', '치마', '아우터', '신발/잡화']
                   .map(
                     (cat) => DropdownMenuItem(value: cat, child: Text(cat)),
                   )

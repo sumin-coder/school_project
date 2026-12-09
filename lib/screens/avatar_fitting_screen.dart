@@ -42,6 +42,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
   // 장착 중인 의상 아이템들
   ClothItem? _equippedTop;
   ClothItem? _equippedBottom;
+  ClothItem? _equippedDress;
+  ClothItem? _equippedSkirt;
   ClothItem? _equippedOuter;
   ClothItem? _equippedShoes;
   ClothItem? _equippedScarf;
@@ -53,8 +55,16 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
   void initState() {
     super.initState();
     // 💡 AI 추천 코디를 통해 진입한 경우 초기 착용값 자동 등록
-    _equippedTop = widget.initialEquippedTop;
-    _equippedBottom = widget.initialEquippedBottom;
+    if (widget.initialEquippedTop?.category == '원피스') {
+      _equippedDress = widget.initialEquippedTop;
+    } else {
+      _equippedTop = widget.initialEquippedTop;
+    }
+    if (widget.initialEquippedBottom?.category == '치마') {
+      _equippedSkirt = widget.initialEquippedBottom;
+    } else {
+      _equippedBottom = widget.initialEquippedBottom;
+    }
     _equippedOuter = widget.initialEquippedOuter;
     _equippedShoes = widget.initialEquippedShoes;
   }
@@ -100,7 +110,11 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
 
   void _equipItem(ClothItem item) {
     setState(() {
-      if (item.category == '상의') {
+      if (item.category == '원피스') {
+        _equippedDress = item;
+      } else if (item.category == '치마') {
+        _equippedSkirt = item;
+      } else if (item.category == '상의') {
         _equippedTop = item;
       } else if (item.category == '하의') {
         _equippedBottom = item;
@@ -131,7 +145,11 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
 
   void _toggleEquipItem(ClothItem item) {
     setState(() {
-      if (item.category == '상의') {
+      if (item.category == '원피스') {
+        _equippedDress = (_equippedDress?.id == item.id) ? null : item;
+      } else if (item.category == '치마') {
+        _equippedSkirt = (_equippedSkirt?.id == item.id) ? null : item;
+      } else if (item.category == '상의') {
         _equippedTop = (_equippedTop?.id == item.id) ? null : item;
       } else if (item.category == '하의') {
         _equippedBottom = (_equippedBottom?.id == item.id) ? null : item;
@@ -156,6 +174,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
     setState(() {
       _equippedTop = null;
       _equippedBottom = null;
+      _equippedDress = null;
+      _equippedSkirt = null;
       _equippedOuter = null;
       _equippedShoes = null;
       _equippedScarf = null;
@@ -249,6 +269,9 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
     if (RegExp(r'원피스|드레스|점프수트|롬퍼|dress|jumpsuit|romper').hasMatch(title)) {
       return _buildEquippedClothImageRelative(item, top: 0.18, left: 0.24, width: 0.52, height: 0.66);
     }
+    if (item.category == '치마') {
+      return _buildEquippedClothImageRelative(item, top: 0.48, left: 0.26, width: 0.48, height: 0.38);
+    }
     if (item.category == '상의') {
       final isCropped = RegExp(r'크롭|cropped').hasMatch(title);
       return _buildEquippedClothImageRelative(item,
@@ -333,6 +356,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
       _equippedTop,
       _equippedBottom,
       _equippedOuter,
+      _equippedDress,
+      _equippedSkirt,
       _equippedShoes,
       _equippedScarf,
       _equippedAccessory,
@@ -429,6 +454,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
                               else if (_customAvatarBytes != null)
                                 Image.memory(_customAvatarBytes!, width: 300, height: 440, fit: BoxFit.contain),
                               _buildEquippedCloth(_equippedBottom),
+                              _buildEquippedCloth(_equippedSkirt),
+                              _buildEquippedCloth(_equippedDress),
                               _buildEquippedCloth(_equippedTop),
                               _buildEquippedCloth(_equippedOuter),
                               _buildEquippedCloth(_equippedScarf),
@@ -518,7 +545,7 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Row(
-                      children: ['전체', '상의', '하의', '아우터', '신발/잡화'].map((cat) {
+                      children: ['전체', '상의', '하의', '원피스', '치마', '아우터', '신발/잡화'].map((cat) {
                         final isSel = _selectedCategory == cat;
                         return Padding(
                           padding: const EdgeInsets.only(right: 6.0),
@@ -601,6 +628,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
   bool _isItemEquipped(ClothItem item) {
     return _equippedTop?.id == item.id ||
         _equippedBottom?.id == item.id ||
+        _equippedDress?.id == item.id ||
+        _equippedSkirt?.id == item.id ||
         _equippedOuter?.id == item.id ||
         _equippedShoes?.id == item.id ||
         _equippedScarf?.id == item.id ||
@@ -611,6 +640,8 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
     final items = <String>[];
     if (_equippedTop != null) items.add(_equippedTop!.title);
     if (_equippedBottom != null) items.add(_equippedBottom!.title);
+    if (_equippedDress != null) items.add(_equippedDress!.title);
+    if (_equippedSkirt != null) items.add(_equippedSkirt!.title);
     if (_equippedOuter != null) items.add(_equippedOuter!.title);
     if (_equippedShoes != null) items.add(_equippedShoes!.title);
     if (_equippedScarf != null) items.add(_equippedScarf!.title);
