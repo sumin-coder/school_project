@@ -21,7 +21,7 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
   }
 
   final fittingUrl = Uri.base.resolve('fitting/index.html').replace(
-    queryParameters: {'v': 'ai-garment-shape-1'},
+    queryParameters: {'v': 'volumetric-cloth-v2'},
   );
 
   return HtmlElementView.fromTagName(
