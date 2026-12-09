@@ -198,10 +198,12 @@
         for (let column = 0; column <= columns; column++) {
           const u = column / columns;
           const angle = (back ? Math.PI / 2 : -Math.PI / 2) + u * Math.PI;
+          const centerBulge = Math.pow(Math.cos(angle), 2) * .022 * (back ? -1 : 1);
+          const fabricFold = Math.sin(v * 28 + u * 16) * .004 * Math.sin(Math.PI * v);
           positions.push(
             Math.sin(angle) * radiusX,
             y,
-            Math.cos(angle) * radiusZ + (back ? -shellOffset : shellOffset),
+            Math.cos(angle) * radiusZ + (back ? -shellOffset : shellOffset) + centerBulge + fabricFold,
           );
           uvs.push(back ? 1 - u : u, v);
         }
@@ -221,6 +223,40 @@
       geometry.setIndex(indices);
       geometry.computeVertexNormals();
       return geometry;
+    }
+
+    function makeFabricTexture(image, crop, pixels) {
+      let red = 0, green = 0, blue = 0, samples = 0;
+      const left = Math.floor(crop.left + (crop.right - crop.left) * .3);
+      const right = Math.ceil(crop.left + (crop.right - crop.left) * .7);
+      const top = Math.floor(crop.top + (crop.bottom - crop.top) * .2);
+      const bottom = Math.ceil(crop.top + (crop.bottom - crop.top) * .8);
+      const step = Math.max(1, Math.floor(Math.max(right - left, bottom - top) / 48));
+      for (let y = top; y < bottom; y += step) {
+        for (let x = left; x < right; x += step) {
+          const index = (y * image.width + x) * 4;
+          if (pixels[index + 3] < 32) continue;
+          red += pixels[index]; green += pixels[index + 1]; blue += pixels[index + 2]; samples++;
+        }
+      }
+      if (!samples) return null;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 128; canvas.height = 128;
+      const context = canvas.getContext('2d');
+      const base = [red, green, blue].map(value => Math.round(value / samples));
+      context.fillStyle = `rgb(${base.join(',')})`;
+      context.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 128; y += 4) {
+        const shade = y % 8 === 0 ? 5 : -4;
+        context.fillStyle = `rgba(${shade > 0 ? '255,255,255' : '0,0,0'},${Math.abs(shade) / 100})`;
+        context.fillRect(0, y, 128, 2);
+      }
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(2, 3);
+      return texture;
     }
 
     let renderRevision = 0;
@@ -246,17 +282,18 @@
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
         let crop = { left: 0, top: 0, right: texture.image.width, bottom: texture.image.height };
+        let sourcePixels = null;
         try {
           const canvas = document.createElement('canvas');
           canvas.width = texture.image.width;
           canvas.height = texture.image.height;
           const context = canvas.getContext('2d', { willReadFrequently: true });
           context.drawImage(texture.image, 0, 0);
-          const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          sourcePixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
           let left = canvas.width, top = canvas.height, right = 0, bottom = 0;
           for (let y = 0; y < canvas.height; y++) {
             for (let x = 0; x < canvas.width; x++) {
-              if (pixels[(y * canvas.width + x) * 4 + 3] < 24) continue;
+              if (sourcePixels[(y * canvas.width + x) * 4 + 3] < 24) continue;
               left = Math.min(left, x); top = Math.min(top, y);
               right = Math.max(right, x + 1); bottom = Math.max(bottom, y + 1);
             }
@@ -307,10 +344,18 @@
           }
           return;
         }
+
+        const fabricTexture = sourcePixels ? makeFabricTexture(texture.image, crop, sourcePixels) : null;
+        const backMaterial = new THREE.MeshStandardMaterial({
+          map: fabricTexture || null,
+          color: fabricTexture ? '#ffffff' : '#a9a09a',
+          roughness: .98,
+          side: THREE.FrontSide,
+        });
         for (const back of [true, false]) {
           const mesh = new THREE.Mesh(
             makeGarmentGeometry(width, height, bounds.depth * depthScale, bounds.kind, shape, back),
-            material,
+            back ? backMaterial : material,
           );
           mesh.position.set(0, bounds.y, bounds.z);
           mesh.renderOrder = slot === 'outer' ? 7 : slot === 'top' ? 6 : 5;
