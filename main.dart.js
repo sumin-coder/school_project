@@ -32430,7 +32430,7 @@ if(n==="\uc0c1\uc758")n="top"
 else if(n==="\ud558\uc758")n="bottom"
 else n=n==="\uc544\uc6b0\ud130"?"outer":"accessory"
 m=n}}k.push(A.af(["slot",m,"title",p,"color",q.d],s,s))}p=t.z
-l=A.nO().M("fitting/index.html").a4V(A.af(["items",B.aW.xE(k,null)],s,p))
+l=A.nO().M("fitting/index.html").a4V(A.af(["items",B.aW.xE(k,null),"v","r186-fix-2"],s,p))
 return new A.E6("_default_document_create_element_visible",A.bd1(new A.aM_(l)),A.af(["tagName","iframe"],p,p),B.Bc,b)},
 aM_:function aM_(a){this.a=a},
 am5:function am5(){},
