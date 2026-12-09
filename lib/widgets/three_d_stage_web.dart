@@ -21,7 +21,7 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
   }
 
   final fittingUrl = Uri.base.resolve('fitting/index.html').replace(
-    queryParameters: {'v': 'fitted-avatar-v13'},
+    queryParameters: {'v': 'fitted-avatar-v14'},
   );
 
   return HtmlElementView.fromTagName(
