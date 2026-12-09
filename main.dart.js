@@ -105795,7 +105795,7 @@ case 3:p=b
 n=A
 s=4
 return A.l(A.h2(),$async$rZ)
-case 4:o=n.fQ(b.a.h(0,"style_pulse_onboarding_complete"))
+case 4:o=n.fQ(b.a.h(0,"style_pulse_onboarding_complete_v2"))
 q=new A.A7(p,o===!0)
 s=1
 break
@@ -106596,7 +106596,7 @@ case 7:m=b
 s=8
 return A.l(m.nQ("String","style_pulse_style_preference",n.f),$async$pI)
 case 8:s=9
-return A.l(m.nQ("Bool","style_pulse_onboarding_complete",!0),$async$pI)
+return A.l(m.nQ("Bool","style_pulse_onboarding_complete_v2",!0),$async$pI)
 case 9:if(n.c!=null)n.a.aCp()
 p=2
 s=6
