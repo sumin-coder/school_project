@@ -13,6 +13,7 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
     final item = items[index];
     if (item == null) continue;
     modelItems.add({
+      'id': item.id,
       'slot': slots[index],
       'title': item.title,
       'imageUrl': item.imageUrl ?? '',
@@ -20,7 +21,7 @@ Widget buildThreeDStage({required Key key, required List<ClothItem?> items}) {
   }
 
   final fittingUrl = Uri.base.resolve('fitting/index.html').replace(
-    queryParameters: {'v': 'human-proportions-1'},
+    queryParameters: {'v': 'ai-garment-shape-1'},
   );
 
   return HtmlElementView.fromTagName(
