@@ -73,10 +73,10 @@ class HomeAiCurationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: isDarkMode ? AppColors.darkCardBackground : Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
+        color: isDarkMode ? AppColors.darkContainerBackground : AppColors.blush,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+          color: isDarkMode ? Colors.white12 : AppColors.primary.withValues(alpha: 0.22),
         ),
       ),
       child: Row(

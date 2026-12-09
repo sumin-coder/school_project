@@ -27,9 +27,15 @@ class RecentClothesSection extends StatelessWidget {
               '최근 등록한 옷',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            TextButton(
+            TextButton.icon(
               onPressed: () => onTabChange?.call(1),
-              child: const Text(
+              icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.blush,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+              ),
+              label: const Text(
                 '전체보기',
                 style: TextStyle(color: AppColors.primary),
               ),
@@ -65,19 +71,27 @@ class RecentClothesSection extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = items[index];
                     return Container(
-                      width: 100,
+                      width: 116,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isDarkMode ? AppColors.darkContainerBackground : Colors.grey[100],
-                        borderRadius: BorderRadius.circular(16),
+                        color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightSurface,
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+                          color: isDarkMode ? Colors.white12 : AppColors.lightBorder,
                         ),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          ClothThumbnail(item: item, size: 40),
+                          Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              color: isDarkMode ? AppColors.darkCardBackground : AppColors.blush,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Center(child: ClothThumbnail(item: item, size: 44)),
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             item.title,
@@ -93,7 +107,8 @@ class RecentClothesSection extends StatelessWidget {
                             item.category,
                             style: TextStyle(
                               fontSize: 11,
-                              color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],

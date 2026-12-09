@@ -89,8 +89,15 @@ class WeatherBannerCard extends StatelessWidget {
               Container(
                 width: 58,
                 height: 58,
-                decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(19)),
-                child: Icon(weatherIcon, size: 29, color: AppColors.primary),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.primaryOrange],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: Icon(weatherIcon, size: 29, color: Colors.white),
               ),
             ],
           ),
