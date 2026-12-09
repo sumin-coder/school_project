@@ -392,10 +392,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           Container(
             width: 190,
-            height: 205,
+            height: 225,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              color: const Color(0xFFFFFCFA),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: AppColors.lightBorder.withValues(alpha: .65),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.ink.withValues(alpha: .08),
@@ -408,65 +411,180 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.center,
               children: [
                 Positioned(
-                  top: 30,
+                  top: 195,
                   child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF0D7C7),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 67,
-                  child: Container(
-                    width: 78,
-                    height: 68,
+                    width: 84,
+                    height: 12,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(25),
+                      color: AppColors.ink.withValues(alpha: .07),
+                      borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ),
                 Positioned(
-                  top: 128,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < 2; i++)
-                        Container(
-                          width: 24,
-                          height: 49,
-                          margin: EdgeInsets.only(right: i == 0 ? 5 : 0),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF465262),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                  top: 81,
+                  left: 35,
+                  child: Transform.rotate(
+                    angle: -.045,
+                    child: Container(
+                      width: 22,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6C3AD),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 81,
+                  right: 35,
+                  child: Transform.rotate(
+                    angle: .045,
+                    child: Container(
+                      width: 22,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6C3AD),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 57,
+                  child: Container(
+                    width: 18,
+                    height: 21,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE6C3AD),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+                ),
+                Positioned(top: 166, left: 39, child: _mannequinHand()),
+                Positioned(top: 166, right: 39, child: _mannequinHand()),
+                Positioned(
+                  top: 160,
+                  left: 67,
+                  child: Container(
+                    width: 26,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF465262),
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(10),
+                      ),
+                      border: Border(
+                        right: BorderSide(
+                          color: Colors.white.withValues(alpha: .35),
                         ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  top: 71,
-                  left: 33,
-                  child: Container(
-                    width: 14,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: AppColors.blush,
-                      borderRadius: BorderRadius.circular(9),
+                      ),
                     ),
                   ),
                 ),
                 Positioned(
-                  top: 71,
-                  right: 33,
+                  top: 160,
+                  right: 67,
                   child: Container(
-                    width: 14,
-                    height: 58,
+                    width: 26,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: AppColors.blush,
-                      borderRadius: BorderRadius.circular(9),
+                      color: const Color(0xFF465262),
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(10),
+                      ),
+                      border: Border(
+                        left: BorderSide(
+                          color: Colors.white.withValues(alpha: .35),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 155,
+                  child: Container(
+                    width: 60,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF394555),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 69,
+                  left: 45,
+                  child: Transform.rotate(
+                    angle: -.10,
+                    child: _mannequinSleeve(),
+                  ),
+                ),
+                Positioned(
+                  top: 69,
+                  right: 45,
+                  child: Transform.rotate(
+                    angle: .10,
+                    child: _mannequinSleeve(),
+                  ),
+                ),
+                Positioned(
+                  top: 66,
+                  child: Container(
+                    width: 88,
+                    height: 94,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFCF746B),
+                      borderRadius: BorderRadius.circular(20).copyWith(
+                        bottomLeft: const Radius.circular(9),
+                        bottomRight: const Radius.circular(9),
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1F292321),
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 76,
+                  child: Container(
+                    width: 26,
+                    height: 18,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFFFCFA),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(13),
+                      ),
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < 3; i++)
+                  Positioned(
+                    top: 103 + i * 16,
+                    child: Container(
+                      width: 4,
+                      height: 4,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFE9E5),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                Positioned(top: 185, left: 62, child: _mannequinShoe()),
+                Positioned(top: 185, right: 62, child: _mannequinShoe()),
+                Positioned(
+                  top: 20,
+                  child: Container(
+                    width: 39,
+                    height: 43,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE6C3AD),
+                      shape: BoxShape.circle,
                     ),
                   ),
                 ),
@@ -503,9 +621,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         borderRadius: BorderRadius.circular(28),
       ),
-      child: artwork,
+      child: FittedBox(fit: BoxFit.scaleDown, child: artwork),
     );
   }
+
+  Widget _mannequinHand() => Container(
+    width: 16,
+    height: 20,
+    decoration: BoxDecoration(
+      color: const Color(0xFFE6C3AD),
+      borderRadius: BorderRadius.circular(8),
+    ),
+  );
+
+  Widget _mannequinSleeve() => Container(
+    width: 26,
+    height: 70,
+    decoration: BoxDecoration(
+      color: const Color(0xFFCF746B),
+      borderRadius: BorderRadius.circular(13),
+    ),
+  );
+
+  Widget _mannequinShoe() => Container(
+    width: 27,
+    height: 11,
+    decoration: BoxDecoration(
+      color: const Color(0xFFE9E4DF),
+      borderRadius: const BorderRadius.horizontal(
+        left: Radius.circular(10),
+        right: Radius.circular(7),
+      ),
+      border: Border.all(color: AppColors.lightBorder),
+    ),
+  );
 
   @override
   void dispose() {
