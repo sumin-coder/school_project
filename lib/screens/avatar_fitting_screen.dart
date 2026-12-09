@@ -366,8 +366,11 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
                       margin: const EdgeInsets.all(12),
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightBackground,
+                        color: isDarkMode ? AppColors.darkContainerBackground : AppColors.lightSurface,
                         borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: isDarkMode ? Colors.white12 : AppColors.lightBorder,
+                        ),
                       ),
                       child: three_d_stage.buildThreeDStage(
                         key: ValueKey(fittingKey),
@@ -493,8 +496,13 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
             Container(
               height: 180,
               decoration: BoxDecoration(
-                color: isDarkMode ? AppColors.darkCardBackground : Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                color: isDarkMode ? AppColors.darkCardBackground : AppColors.lightSurface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(
+                  top: BorderSide(
+                    color: isDarkMode ? Colors.white12 : AppColors.lightBorder,
+                  ),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.1),

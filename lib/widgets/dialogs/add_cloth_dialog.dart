@@ -110,7 +110,7 @@ class _AddClothDialogState extends State<AddClothDialog> {
 
     return AlertDialog(
       title: const Text('새 옷 정보 입력'),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -123,10 +123,10 @@ class _AddClothDialogState extends State<AddClothDialog> {
                   width: 150,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     color: isDarkMode
                         ? AppColors.darkContainerBackground
-                        : Colors.grey[200],
+                        : AppColors.lightImageBackground,
                     image: DecorationImage(
                       image: MemoryImage(_activeImageBytes),
                       fit: BoxFit.contain,

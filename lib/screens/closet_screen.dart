@@ -206,15 +206,15 @@ class _ClosetScreenState extends State<ClosetScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final gridWidth = constraints.maxWidth < 1800
+        final gridWidth = constraints.maxWidth < 1480
             ? constraints.maxWidth
-            : 1800.0;
-        final crossAxisCount = (gridWidth / 300).floor().clamp(2, 6).toInt();
+            : 1480.0;
+        final crossAxisCount = (gridWidth / 280).floor().clamp(2, 5).toInt();
         final isDesktop = constraints.maxWidth >= 600;
 
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1800),
+            constraints: const BoxConstraints(maxWidth: 1480),
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

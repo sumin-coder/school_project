@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../models/cloth_item.dart';
 import '../models/outfit_recommendation.dart';
 import '../widgets/recommendation_card.dart';
+import '../widgets/home/weather_banner_card.dart';
 import '../widgets/dialogs/virtual_fitting_dialog.dart';
 import '../services/weather_service.dart';
 import '../services/ai_recommendation_service.dart';
@@ -206,77 +207,15 @@ class _RecommendScreenState extends State<RecommendScreen> {
                 ],
               ),
             )
-          : SingleChildScrollView(
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FutureBuilder<WeatherData>(
-                    future: _weatherFuture,
-                    builder: (context, snapshot) {
-                      String tempStr = '--°C';
-                      String statusStr = '로딩 중';
-
-                      if (snapshot.hasData) {
-                        tempStr = '${snapshot.data!.temperature.toStringAsFixed(1)}°C';
-                        statusStr = snapshot.data!.translatedCondition;
-                      }
-
-                      return Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primary, AppColors.primaryOrange],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Row(
-                                  children: [
-                                    Icon(
-                                      Icons.wb_sunny,
-                                      color: Colors.white,
-                                      size: 24,
-                                    ),
-                                    SizedBox(width: 8),
-                                    Text(
-                                      '오늘의 스타일 환경',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Text(
-                                  '$tempStr / $statusStr',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'AI가 현재 온도와 상황을 고려하여 옷장에서 최적의 조합을 제안합니다.',
-                              style: TextStyle(color: Colors.white, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                  WeatherBannerCard(weatherFuture: _weatherFuture),
                   const SizedBox(height: 20),
                   const Text(
                     '어떤 상황의 옷을 찾으시나요?',
@@ -391,6 +330,8 @@ class _RecommendScreenState extends State<RecommendScreen> {
                               },
                             ),
                 ],
+              ),
+            ),
               ),
             ),
     );

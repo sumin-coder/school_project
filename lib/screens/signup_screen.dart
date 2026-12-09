@@ -181,7 +181,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('회원가입')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
             key: _formKey,
@@ -391,6 +394,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ],
             ),
           ),
+          ),
+        ),
         ),
       ),
     );
