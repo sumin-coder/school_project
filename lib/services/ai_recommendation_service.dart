@@ -72,7 +72,8 @@ class AiRecommendationService {
     // 💖 AI에게 즐겨찾기(찜)한 옷들을 명확하게 태깅하여 프롬프트 전달
     String clothesDescription = clothes.map((c) {
       final favTag = c.isFavorite ? ' [★사용자가 즐겨찾기 찜한 최우선 선호 의류]' : '';
-      return "- [${c.category}] 이름: ${c.title} (색상: ${c.color})$favTag";
+      final type = c.isDress ? '원피스(상의)' : c.isSkirt ? '치마(하의)' : c.category;
+      return "- [$type] 이름: ${c.title} (색상: ${c.color})$favTag";
     }).join("\n");
 
     String prompt = '''
@@ -181,9 +182,9 @@ $clothesDescription
         return 0;
       });
 
-    final tops = sortedClothes.where((c) => c.category == '상의').toList();
-    final dresses = sortedClothes.where((c) => c.category == '원피스').toList();
-    final bottoms = sortedClothes.where((c) => c.category == '하의' || c.category == '치마').toList();
+    final tops = sortedClothes.where((c) => c.category == '상의' && !c.isDress).toList();
+    final dresses = sortedClothes.where((c) => c.isDress).toList();
+    final bottoms = sortedClothes.where((c) => c.category == '하의').toList();
     final outers = sortedClothes.where((c) => c.category == '아우터').toList();
     final shoesList = sortedClothes.where((c) => c.category == '신발/잡화').toList();
 

@@ -43,6 +43,7 @@ class _AddClothDialogState extends State<AddClothDialog> {
 
   String _name = '';
   String _category = '상의';
+  String _garmentType = '일반 상의';
   String _color = '';
   String _selectedRegion = 'full';
   bool _isProcessing = false;
@@ -188,23 +189,49 @@ class _AddClothDialogState extends State<AddClothDialog> {
                 labelText: '옷 이름',
                 hintText: '예: 베이지 니트',
               ),
-              onChanged: (value) => _name = value,
+              onChanged: (value) {
+                setState(() {
+                  _name = value;
+                  if (_category == '상의' && RegExp(r'원피스|드레스|점프수트|롬퍼|dress|jumpsuit|romper', caseSensitive: false).hasMatch(value)) {
+                    _garmentType = '원피스';
+                  } else if (_category == '하의' && RegExp(r'치마|스커트|skirt', caseSensitive: false).hasMatch(value)) {
+                    _garmentType = '치마';
+                  }
+                });
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _category,
               decoration: const InputDecoration(labelText: '카테고리'),
-              items: ['상의', '하의', '원피스', '치마', '아우터', '신발/잡화']
+              items: ['상의', '하의', '아우터', '신발/잡화']
                   .map(
                     (cat) => DropdownMenuItem(value: cat, child: Text(cat)),
                   )
                   .toList(),
               onChanged: (val) {
                 if (val != null) {
-                  setState(() => _category = val);
+                  setState(() {
+                    _category = val;
+                    _garmentType = val == '상의' ? '일반 상의' : val == '하의' ? '바지' : '';
+                  });
                 }
               },
             ),
+            if (_category == '상의' || _category == '하의') ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: ValueKey(_category),
+                initialValue: _garmentType,
+                decoration: const InputDecoration(labelText: '의류 종류'),
+                items: (_category == '상의' ? ['일반 상의', '원피스'] : ['바지', '치마'])
+                    .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) setState(() => _garmentType = value);
+                },
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               decoration: const InputDecoration(
@@ -239,6 +266,7 @@ class _AddClothDialogState extends State<AddClothDialog> {
               id: DateTime.now().millisecondsSinceEpoch.toString(),
               title: _name,
               category: _category,
+              garmentType: _garmentType,
               color: finalColor,
             );
 

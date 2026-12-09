@@ -113,7 +113,7 @@ class _ClosetScreenState extends State<ClosetScreen> {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return DefaultTabController(
-      length: 8,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('스마트 옷장'),
@@ -128,8 +128,6 @@ class _ClosetScreenState extends State<ClosetScreen> {
               Tab(icon: Icon(Icons.favorite, size: 16), text: '즐겨찾기'),
               Tab(text: '상의'),
               Tab(text: '하의'),
-              Tab(text: '원피스'),
-              Tab(text: '치마'),
               Tab(text: '아우터'),
               Tab(text: '신발/잡화'),
             ],
@@ -152,8 +150,6 @@ class _ClosetScreenState extends State<ClosetScreen> {
                 _buildClothingGrid('즐겨찾기', clothes, isDarkMode),
                 _buildClothingGrid('상의', clothes, isDarkMode),
                 _buildClothingGrid('하의', clothes, isDarkMode),
-                _buildClothingGrid('원피스', clothes, isDarkMode),
-                _buildClothingGrid('치마', clothes, isDarkMode),
                 _buildClothingGrid('아우터', clothes, isDarkMode),
                 _buildClothingGrid('신발/잡화', clothes, isDarkMode),
               ],
@@ -180,7 +176,9 @@ class _ClosetScreenState extends State<ClosetScreen> {
         ? allClothes
         : category == '즐겨찾기'
             ? allClothes.where((item) => item.isFavorite).toList()
-            : allClothes.where((item) => item.category == category).toList();
+            : allClothes.where((item) => item.category == category ||
+                (category == '상의' && item.isDress) ||
+                (category == '하의' && item.isSkirt)).toList();
 
     if (filteredList.isEmpty) {
       return Center(

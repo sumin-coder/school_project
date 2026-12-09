@@ -55,12 +55,12 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
   void initState() {
     super.initState();
     // 💡 AI 추천 코디를 통해 진입한 경우 초기 착용값 자동 등록
-    if (widget.initialEquippedTop?.category == '원피스') {
+    if (widget.initialEquippedTop?.isDress == true) {
       _equippedDress = widget.initialEquippedTop;
     } else {
       _equippedTop = widget.initialEquippedTop;
     }
-    if (widget.initialEquippedBottom?.category == '치마') {
+    if (widget.initialEquippedBottom?.isSkirt == true) {
       _equippedSkirt = widget.initialEquippedBottom;
     } else {
       _equippedBottom = widget.initialEquippedBottom;
@@ -110,14 +110,22 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
 
   void _equipItem(ClothItem item) {
     setState(() {
-      if (item.category == '원피스') {
+      if (item.isDress) {
         _equippedDress = item;
-      } else if (item.category == '치마') {
+        _equippedTop = null;
+        _equippedBottom = null;
+        _equippedSkirt = null;
+      } else if (item.isSkirt) {
         _equippedSkirt = item;
+        _equippedBottom = null;
+        _equippedDress = null;
       } else if (item.category == '상의') {
         _equippedTop = item;
+        _equippedDress = null;
       } else if (item.category == '하의') {
         _equippedBottom = item;
+        _equippedSkirt = null;
+        _equippedDress = null;
       } else if (item.category == '아우터') {
         _equippedOuter = item;
       } else if (item.category == '신발/잡화') {
@@ -145,14 +153,28 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
 
   void _toggleEquipItem(ClothItem item) {
     setState(() {
-      if (item.category == '원피스') {
+      if (item.isDress) {
         _equippedDress = (_equippedDress?.id == item.id) ? null : item;
-      } else if (item.category == '치마') {
+        if (_equippedDress != null) {
+          _equippedTop = null;
+          _equippedBottom = null;
+          _equippedSkirt = null;
+        }
+      } else if (item.isSkirt) {
         _equippedSkirt = (_equippedSkirt?.id == item.id) ? null : item;
+        if (_equippedSkirt != null) {
+          _equippedBottom = null;
+          _equippedDress = null;
+        }
       } else if (item.category == '상의') {
         _equippedTop = (_equippedTop?.id == item.id) ? null : item;
+        if (_equippedTop != null) _equippedDress = null;
       } else if (item.category == '하의') {
         _equippedBottom = (_equippedBottom?.id == item.id) ? null : item;
+        if (_equippedBottom != null) {
+          _equippedSkirt = null;
+          _equippedDress = null;
+        }
       } else if (item.category == '아우터') {
         _equippedOuter = (_equippedOuter?.id == item.id) ? null : item;
       } else if (item.category == '신발/잡화') {
@@ -266,10 +288,10 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
     if (RegExp(r'양말|삭스|socks?').hasMatch(title)) {
       return _buildEquippedClothImageRelative(item, top: 0.82, left: 0.30, width: 0.40, height: 0.12);
     }
-    if (RegExp(r'원피스|드레스|점프수트|롬퍼|dress|jumpsuit|romper').hasMatch(title)) {
+    if (item.isDress) {
       return _buildEquippedClothImageRelative(item, top: 0.18, left: 0.24, width: 0.52, height: 0.66);
     }
-    if (item.category == '치마') {
+    if (item.isSkirt) {
       return _buildEquippedClothImageRelative(item, top: 0.48, left: 0.26, width: 0.48, height: 0.38);
     }
     if (item.category == '상의') {
@@ -351,7 +373,9 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
 
     final filteredClothes = _selectedCategory == '전체'
         ? widget.clothes
-        : widget.clothes.where((c) => c.category == _selectedCategory).toList();
+        : widget.clothes.where((c) => c.category == _selectedCategory ||
+            (_selectedCategory == '상의' && c.isDress) ||
+            (_selectedCategory == '하의' && c.isSkirt)).toList();
     final equippedItems = [
       _equippedTop,
       _equippedBottom,
@@ -545,7 +569,7 @@ class _AvatarFittingScreenState extends State<AvatarFittingScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Row(
-                      children: ['전체', '상의', '하의', '원피스', '치마', '아우터', '신발/잡화'].map((cat) {
+                      children: ['전체', '상의', '하의', '아우터', '신발/잡화'].map((cat) {
                         final isSel = _selectedCategory == cat;
                         return Padding(
                           padding: const EdgeInsets.only(right: 6.0),

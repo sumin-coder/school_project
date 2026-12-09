@@ -128,10 +128,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     // 💡 실시간 등록된 옷 카테고리별 정밀 통계 계산
     final totalCount = widget.clothes.length;
-    final topsCount = widget.clothes.where((c) => c.category == '상의').length;
-    final bottomsCount = widget.clothes.where((c) => c.category == '하의').length;
-    final dressesCount = widget.clothes.where((c) => c.category == '원피스').length;
-    final skirtsCount = widget.clothes.where((c) => c.category == '치마').length;
+    final topsCount = widget.clothes.where((c) => c.category == '상의' && !c.isDress).length;
+    final bottomsCount = widget.clothes.where((c) => c.category == '하의' && !c.isSkirt).length;
+    final dressesCount = widget.clothes.where((c) => c.isDress).length;
+    final skirtsCount = widget.clothes.where((c) => c.isSkirt).length;
     final outersCount = widget.clothes.where((c) => c.category == '아우터').length;
     final shoesCount = widget.clothes
         .where((c) => c.category == '신발/잡화')

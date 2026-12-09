@@ -208,6 +208,11 @@ class _RecommendationCardState extends State<RecommendationCard> {
     }
 
     final matchedCloth = _findClothByTitle(clothTitle);
+    final displayCategory = matchedCloth?.isDress == true
+        ? '원피스'
+        : matchedCloth?.isSkirt == true
+            ? '치마'
+            : categoryLabel;
 
     return InkWell(
       onTap: () => _navigateToAvatarFittingRoom(context),
@@ -232,7 +237,7 @@ class _RecommendationCardState extends State<RecommendationCard> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                categoryLabel,
+                displayCategory,
                 style: const TextStyle(
                   fontSize: 10,
                   color: AppColors.primary,

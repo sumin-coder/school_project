@@ -153,7 +153,11 @@ class _ClothCardState extends State<ClothCard> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          widget.item.category,
+                          widget.item.isDress
+                              ? '원피스'
+                              : widget.item.isSkirt
+                                  ? '치마'
+                                  : widget.item.category,
                           style: const TextStyle(
                             fontSize: 10,
                             color: AppColors.primary,

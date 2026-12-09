@@ -104,7 +104,11 @@ class RecentClothesSection extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            item.category,
+                            item.isDress
+                                ? '원피스'
+                                : item.isSkirt
+                                    ? '치마'
+                                    : item.category,
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.primary,

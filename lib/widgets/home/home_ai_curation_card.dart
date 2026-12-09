@@ -69,6 +69,11 @@ class HomeAiCurationCard extends StatelessWidget {
     }
 
     final ClothItem? matchedItem = _findClothItemByTitle(clothTitle);
+    final displayLabel = matchedItem?.isDress == true
+        ? '원피스'
+        : matchedItem?.isSkirt == true
+            ? '치마'
+            : label;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -95,7 +100,7 @@ class HomeAiCurationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                label,
+                displayLabel,
                 style: const TextStyle(
                   fontSize: 10,
                   color: AppColors.primary,

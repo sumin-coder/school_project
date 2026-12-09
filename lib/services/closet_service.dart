@@ -31,6 +31,7 @@ class ClosetService {
       id: item.id, // 고유 ID 유지
       title: item.title,
       category: item.category,
+      garmentType: item.garmentType,
       color: item.color,
       imageUrl: base64Image,
       isFavorite: item.isFavorite,
