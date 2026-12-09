@@ -3,5 +3,12 @@ flutter_launcher_icons:
   image_path: "assets/logo/app_logo.png"
   android: true
   ios: true
+  adaptive_icon_background: "#F3EFEB"
+  adaptive_icon_foreground: "assets/logo/app_logo.png"
+  web:
+    generate: true
+    image_path: "assets/logo/app_logo.png"
+    background_color: "#F3EFEB"
+    theme_color: "#FF6F61"
   min_sdk_android: 21
   remove_alpha_ios: true

@@ -37,8 +37,7 @@
     #style-pulse-splash::before, #style-pulse-splash::after { content: ''; position: absolute; width: min(75vw, 680px); aspect-ratio: 1; border: 1px solid rgba(255,111,97,.14); border-radius: 42% 58% 61% 39%; animation: pulse-orbit 3s ease-in-out infinite; }
     #style-pulse-splash::after { width: min(58vw, 500px); animation-delay: -.8s; animation-direction: reverse; }
     .splash-brand { position: relative; display: grid; justify-items: center; gap: 17px; animation: brand-arrive .8s cubic-bezier(.2,.8,.2,1) both; }
-    .splash-mark { display: grid; width: 86px; height: 86px; place-items: center; border-radius: 28px; color: white; background: linear-gradient(140deg,#ff8e53,#ff6f61 62%,#f15a62); box-shadow: 0 18px 42px #ff6f6140; animation: mark-float 1.7s ease-in-out .25s infinite alternate; }
-    .splash-mark svg { width: 46px; height: 46px; }
+    .splash-mark { display: block; width: 122px; height: 96px; object-fit: contain; filter: drop-shadow(0 14px 22px #ff6f6130); animation: mark-float 1.7s ease-in-out .25s infinite alternate; }
     .splash-title { font: 800 16px/1.2 system-ui,sans-serif; letter-spacing: .2em; }
     .splash-caption { margin-top: -10px; color: #827773; font: 500 12px/1.4 system-ui,sans-serif; letter-spacing: .04em; }
     .splash-glint { position: absolute; color: #d4af37; animation: glint 1.4s ease-in-out infinite alternate; }
@@ -55,7 +54,7 @@
   <div id="style-pulse-splash" role="status" aria-label="Style Pulse 불러오는 중">
     <div class="splash-brand">
       <span class="splash-glint one">✦</span><span class="splash-glint two">✧</span>
-      <div class="splash-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M23 9a4 4 0 1 1 5 3.8c-1.7.5-2.7 1.8-2.7 3.4v1.2M7 32l17-10 17 10H7Z" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 32v4h26v-4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <img class="splash-mark" src="assets/assets/logo/app_logo.png" alt="Style Pulse 로고">
       <div class="splash-title">STYLE PULSE</div>
       <div class="splash-caption">나만의 스타일을 발견하는 시간</div>
     </div>

@@ -40,15 +40,12 @@ class _StylePulseSplashScreenState extends State<StylePulseSplashScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 82,
-                  height: 82,
+                  width: 116,
+                  height: 94,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryOrange],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(27),
+                    color: AppColors.lightSurface,
+                    border: Border.all(color: AppColors.lightBorder),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.primary.withValues(alpha: .22),
@@ -57,10 +54,11 @@ class _StylePulseSplashScreenState extends State<StylePulseSplashScreen>
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.checkroom_rounded,
-                    color: Colors.white,
-                    size: 42,
+                  child: Image.asset(
+                    'assets/logo/app_logo.png',
+                    width: 110,
+                    height: 88,
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -535,10 +533,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: AppColors.blush,
                           borderRadius: BorderRadius.circular(13),
                         ),
-                        child: const Icon(
-                          Icons.checkroom_rounded,
-                          color: AppColors.primary,
-                          size: 21,
+                        child: Image.asset(
+                          'assets/logo/app_logo.png',
+                          fit: BoxFit.contain,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -571,6 +568,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 14),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       3,
                       (index) => AnimatedContainer(

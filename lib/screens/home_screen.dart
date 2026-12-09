@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: AppColors.blush,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(Icons.checkroom_rounded, color: AppColors.primary, size: 21),
+                  child: Image.asset('assets/logo/app_logo.png', fit: BoxFit.contain),
                 ),
                 const SizedBox(width: 10),
                 const Text(
